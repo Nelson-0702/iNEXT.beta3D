@@ -30,10 +30,6 @@
 
 \references{
 
-  Chao, A., Henderson, P. A., Chiu, C.-H., Moyes, F., Hu, K.-H., Dornelas, M., and Magurran, A. E. (2021).
-  Measuring temporal change in alpha diversity: a framework integrating taxonomic, phylogenetic and functional diversity
-  and the iNEXT.3D standardization. Methods in Ecology and Evolution, 12, 1926-1940.\cr\cr
-
   Chao, A., Thorn, S., Chiu, C.-H., Moyes, F., Hu, K.-H., Chazdon, R. L., Wu, J., Magnago, L. F. S.,
   Dornelas, M., Zelený, D., Colwell, R. K., and Magurran, A. E. (2023b).
   Rarefaction and extrapolation with beta diversity under a framework of Hill numbers:

@@ -87,10 +87,6 @@ Revisiting Alwyn H. Gentry's forest transect data: a statistical sampling-model-
 Japanese Journal of Statistics and Data Science, 6, 861-884.
 https://doi.org/10.1007/s42081-023-00214-1 \cr\cr
 
-Chao, A., Chiu, C.-H., Villéger, S., Sun, I.-F., Thorn, S., Lin, Y.-C., Chiang, J. M., and Sherwin, W. B. (2019).
-An attribute-diversity approach to functional diversity, functional beta diversity, and related (dis)similarity measures.
-Ecological Monographs, 89, e01343. \cr\cr
-
 Chao, A., Henderson, P. A., Chiu, C.-H., Moyes, F., Hu, K.-H., Dornelas, M., and Magurran, A. E. (2021).
 Measuring temporal change in alpha diversity: a framework integrating taxonomic, phylogenetic and functional diversity
 and the iNEXT.3D standardization. Methods in Ecology and Evolution, 12, 1926-1940. \cr\cr
