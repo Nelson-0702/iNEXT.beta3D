@@ -41,6 +41,12 @@
 #'
 #' @param by_pair A logical variable specifying whether diversity decomposition is performed for all assemblages as a whole or for every pair of assemblages. If \code{by_pair = FALSE}, gamma, alpha, and beta diversity, as well as dissimilarity, are computed for all assemblages within each dataset considered as a whole. If \code{by_pair = TRUE}, the corresponding estimates are computed for every pair of assemblages. Default is \code{by_pair = FALSE}.
 #'
+#' @section New features in version 1.1.0:
+#' \enumerate{
+#'   \item \strong{Phylogenetic diversity:} Users can select \code{PDtype = "meanPD"} at a fixed reference time (the root age by default), or \code{PDtype = "AUC"}, which integrates and averages meanPD across reference times from zero to the root age. A large reference time may yield low meanPD values, correctly reflecting the small effective number of lineages of that length. AUC reduces dependence on a single reference time and is now the default.
+#'   \item \strong{Pairwise diversity and dissimilarity:} For TD, PD, and FD, users may now obtain gamma, alpha, and beta diversity and dissimilarity for every pair of assemblages using \code{by_pair = TRUE}. The default, \code{by_pair = FALSE}, retains the analysis of all assemblages within each dataset as a whole.
+#' }
+#'
 #' @import magrittr
 #' @import ggplot2
 #' @import abind
@@ -98,7 +104,7 @@
 #' # See Example 1 in the iNEXT.beta3D vignette for details and graphical output.
 #' 
 #' data(Brazil_rainforests)
-#' output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+#' output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10)
 #' output_TDc_abun
 #'
@@ -108,7 +114,7 @@
 #' # Size-based standardized TD estimates and related statistics
 #' 
 #' data(Brazil_rainforests)
-#' output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+#' output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10)
 #' output_TDs_abun
 #'
@@ -116,9 +122,24 @@
 #' 
 #' 
 #' \donttest{
+#' ## (R/E Analysis) Taxonomic diversity for abundance data at user-specified levels
+#' # See Example 2 in the iNEXT.beta3D vignette for details.
+#'
+#' data(Brazil_rainforests)
+#' output_TDc_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+#'                                     datatype = 'abundance', base = "coverage",
+#'                                     level = 0.85, nboot = 10)
+#' do.call(rbind, lapply(output_TDc_abun_level, function(x) x$beta))
+#'
+#' output_TDs_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+#'                                     datatype = 'abundance', base = "size",
+#'                                     level = c(300, 500), nboot = 10)
+#' do.call(rbind, lapply(output_TDs_abun_level, function(x) x$gamma))
+#'
+#'
 #' ## (R/E Analysis) Taxonomic diversity for incidence data
 #' # Coverage-based standardized TD estimates and related statistics (all assemblages as a whole)
-#' # See Example 2 in the iNEXT.beta3D vignette for details and graphical output.
+#' # See Example 3 in the iNEXT.beta3D vignette for details and graphical output.
 #' 
 #' data(Second_growth_forests)
 #' output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -139,7 +160,7 @@
 #' 
 #' 
 #' # Coverage-based standardized TD estimates and related statistics for every pair of assemblages
-#' # See Example 3 in the iNEXT.beta3D vignette for details and graphical output.
+#' # See Example 4 in the iNEXT.beta3D vignette for details and graphical output.
 #' 
 #' data(Second_growth_forests)
 #' output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -157,16 +178,31 @@
 #' output_TDs_inci_pair
 #' 
 #' 
+#' ## (R/E Analysis) Taxonomic diversity for incidence raw data at user-specified levels
+#' # See Example 5 in the iNEXT.beta3D vignette for details.
+#'
+#' data(Second_growth_forests)
+#' output_TDc_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+#'                                     datatype = 'incidence_raw', base = "coverage",
+#'                                     level = c(0.90, 0.95), nboot = 10)
+#' do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+#'
+#' output_TDs_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+#'                                     datatype = 'incidence_raw', base = "size",
+#'                                     level = c(100, 200), nboot = 10)
+#' do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
+#'
+#'
 #' }
 #' 
 #' \dontrun{
 #' ## (R/E Analysis) Phylogenetic diversity for abundance data
 #' # Coverage-based standardized PD estimates and related statistics 
-#' # See Example 4 in the iNEXT.beta3D vignette for details and graphical output.
+#' # See Example 6 in the iNEXT.beta3D vignette for details and graphical output.
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10, 
 #'                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 #' output_PDc_abun
@@ -178,7 +214,7 @@
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10, 
 #'                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 #' output_PDs_abun
@@ -189,11 +225,11 @@
 #' ## (R/E Analysis) Functional diversity for abundance data when all thresholds from 0 to 1 
 #' ## are considered
 #' # Coverage-based standardized FD estimates and related statistics 
-#' # See Example 5 in the iNEXT.beta3D vignette for details and graphical output.
+#' # See Example 7 in the iNEXT.beta3D vignette for details and graphical output.
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10, 
 #'                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 #' output_FDc_abun
@@ -204,7 +240,7 @@
 #' # Size-based standardized FD estimates and related statistics
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10, 
 #'                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 #' output_FDs_abun
@@ -494,92 +530,92 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         lapply(1:ncol(two_idx), function(y) level[[1]])
       })
       
-      }
+    }
     
-    } else if ( base == 'size' ) {
+  } else if ( base == 'size' ) {
     
-      if ( is.null(level) ) {
+    if ( is.null(level) ) {
+      
+      if (by_pair == FALSE) {
         
-        if (by_pair == FALSE) {
+        if (datatype == "abundance") {
           
-          if (datatype == "abundance") {
-            
-            endpoint <- sapply(data_list, function(x) 2*sum(x))
-            
-          } else if (datatype == "incidence_raw") {
-            
-            endpoint <- sapply(data_list, function(x) 2*ncol(x[[1]]))
-            
-          }
+          endpoint <- sapply(data_list, function(x) 2*sum(x))
           
-          level <- lapply(1:length(data_list), function(i) {
-            
-            if(datatype == "abundance") {
-              
-              ni <- sum(data_list[[i]])
-              
-            }else if(datatype == "incidence_raw"){
-              
-              ni <- ncol(data_list[[i]][[1]])
-            }
-            
-            mi <- floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint[i], length.out = 20)))
-          })
+        } else if (datatype == "incidence_raw") {
           
-        } else {
-          
-          level <- lapply(1:length(data_list), function(i) {
-            
-            if(datatype == "abundance") {
-              
-              two_idx <- combn(1:ncol(data_list[[i]]), 2)
-              
-              mi <- lapply(1:ncol(two_idx), function(j) {
-                
-                endpoint <- 2*sum(data_list[[i]][,two_idx[,j]])
-                
-                ni <- sum(data_list[[i]][,two_idx[,j]])
-                
-                floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint, length.out = 20)))
-                
-              })
-              
-            }else if(datatype == "incidence_raw"){
-              
-              two_idx <- combn(1:length(data_list[[i]]), 2)
-              
-              mi <- lapply(1:ncol(two_idx), function(j) {
-                
-                endpoint <- 2*ncol(data_list[[i]][[two_idx[1,j]]])
-                
-                ni <- ncol(data_list[[i]][[two_idx[1,j]]])
-                
-                floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint, length.out = 20)))
-                
-              })
-            }
-            
-          })
+          endpoint <- sapply(data_list, function(x) 2*ncol(x[[1]]))
           
         }
+        
+        level <- lapply(1:length(data_list), function(i) {
+          
+          if(datatype == "abundance") {
+            
+            ni <- sum(data_list[[i]])
+            
+          }else if(datatype == "incidence_raw"){
+            
+            ni <- ncol(data_list[[i]][[1]])
+          }
+          
+          mi <- floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint[i], length.out = 20)))
+        })
         
       } else {
         
-        if (inherits(level, "numeric") | inherits(level, "integer") | inherits(level, "double")) {
-          level <- list(level = level)
-        }
-        
-        if ( (length(level) != length(data_list)) & (by_pair == FALSE) ) level <- lapply(1:length(data_list), function(x) level[[1]])
-        
-        if ( (length(level) != length(data_list)) & (by_pair == TRUE) ) level <- lapply(1:length(data_list), function(x) {
+        level <- lapply(1:length(data_list), function(i) {
           
-          if (datatype == "abundance") two_idx <- combn(1:ncol(data_list[[x]]), 2)
-          if (datatype == "incidence_raw") two_idx <- combn(1:length(data_list[[x]]), 2)
+          if(datatype == "abundance") {
+            
+            two_idx <- combn(1:ncol(data_list[[i]]), 2)
+            
+            mi <- lapply(1:ncol(two_idx), function(j) {
+              
+              endpoint <- 2*sum(data_list[[i]][,two_idx[,j]])
+              
+              ni <- sum(data_list[[i]][,two_idx[,j]])
+              
+              floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint, length.out = 20)))
+              
+            })
+            
+          }else if(datatype == "incidence_raw"){
+            
+            two_idx <- combn(1:length(data_list[[i]]), 2)
+            
+            mi <- lapply(1:ncol(two_idx), function(j) {
+              
+              endpoint <- 2*ncol(data_list[[i]][[two_idx[1,j]]])
+              
+              ni <- ncol(data_list[[i]][[two_idx[1,j]]])
+              
+              floor(c(seq(1, ni-1, length.out = 20), ni, seq(ni+1, endpoint, length.out = 20)))
+              
+            })
+          }
           
-          lapply(1:ncol(two_idx), function(y) level[[1]])
         })
-          
+        
       }
+      
+    } else {
+      
+      if (inherits(level, "numeric") | inherits(level, "integer") | inherits(level, "double")) {
+        level <- list(level = level)
+      }
+      
+      if ( (length(level) != length(data_list)) & (by_pair == FALSE) ) level <- lapply(1:length(data_list), function(x) level[[1]])
+      
+      if ( (length(level) != length(data_list)) & (by_pair == TRUE) ) level <- lapply(1:length(data_list), function(x) {
+        
+        if (datatype == "abundance") two_idx <- combn(1:ncol(data_list[[x]]), 2)
+        if (datatype == "incidence_raw") two_idx <- combn(1:length(data_list[[x]]), 2)
+        
+        lapply(1:ncol(two_idx), function(y) level[[1]])
+      })
+      
+    }
   }
   
   if (diversity == 'FD' & FDtype == 'tau_value' & is.null(FDtau) == T) {
@@ -642,47 +678,47 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         pool.data = pool.data %>% column_to_rownames() %>% rowSums
         
       } else pool.data = do.call(cbind, data_list) %>% rowSums
-    
-    if (datatype == 'incidence_raw') pool.data = do.call(cbind,lapply(data_list, function(x) do.call(cbind,x)) ) %>% rowSums
-    
-    pool.name = names(pool.data[pool.data>0])
-    tip = PDtree$tip.label[-match(pool.name, PDtree$tip.label)]
-    mytree = ape::drop.tip(PDtree, tip)
-    
-    # H_max = get.rooted.tree.height(mytree)
-    H_max = max(ape::node.depth.edgelength(mytree))
-    
-    
-    if (PDtype == "meanPD") {
-      if (is.null(PDreftime)) {
-        
-        reft = H_max
-        
-      } else if (PDreftime <= 0) {
-        
-        stop("Reference time must be greater than 0. Use NULL to set it to pooled tree height.",call. = FALSE)
-        
-      } else {
-        
-        reft = PDreftime
-  
+      
+      if (datatype == 'incidence_raw') pool.data = do.call(cbind,lapply(data_list, function(x) do.call(cbind,x)) ) %>% rowSums
+      
+      pool.name = names(pool.data[pool.data>0])
+      tip = PDtree$tip.label[-match(pool.name, PDtree$tip.label)]
+      mytree = ape::drop.tip(PDtree, tip)
+      
+      # H_max = get.rooted.tree.height(mytree)
+      H_max = max(ape::node.depth.edgelength(mytree))
+      
+      
+      if (PDtype == "meanPD") {
+        if (is.null(PDreftime)) {
+          
+          reft = H_max
+          
+        } else if (PDreftime <= 0) {
+          
+          stop("Reference time must be greater than 0. Use NULL to set it to pooled tree height.",call. = FALSE)
+          
+        } else {
+          
+          reft = PDreftime
+          
+        }
       }
-    }
-    
-    if (PDtype == "AUC") {
       
-      PD_AUC_max = H_max
-
-      PDcut = seq(from = 1e-04,to = PD_AUC_max,length.out = PDcut_number)
+      if (PDtype == "AUC") {
+        
+        PD_AUC_max = H_max
+        
+        PDcut = seq(from = 1e-04,to = PD_AUC_max,length.out = PDcut_number)
+        
+        PDwidth = diff(PDcut)
+        
+        reft = PD_AUC_max
+      }
       
-      PDwidth = diff(PDcut)
-      
-      reft = PD_AUC_max
-    }
-    
   }
-    
-
+  
+  
   for_each_dataset = function(data, dataset_name, N, level, by_pair = FALSE) {
     
     #data
@@ -1086,7 +1122,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         )
       }
       
-
+      
       
       
       if(PDtype == "AUC"){
@@ -1099,77 +1135,77 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         alpha = data.frame(Order.q = rep(q, each = length(level)), Estimate = PD_auc$alpha,
                            SC = rep(level, times = length(q)), Size = rep(m_alpha, times = length(q)))
         
-
+        
       }else{
         
-              if (datatype == 'abundance') {
-        
-        aL = iNEXT.3D:::phyBranchAL_Abu(phylo = PDtree, data = data_gamma, rootExtend = T, refT = reft)
-        aL$treeNabu$branch.length = aL$BLbyT[,1]
-        aL_table_gamma = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
-        
-        gamma = iNEXT.3D:::PhD.m.est(ai = aL_table_gamma$branch.abun, Lis = as.matrix(aL_table_gamma$branch.length), m = m_gamma, q = q, nt = n, reft = reft, cal = "PD") %>% t %>% as.data.frame %>% 
-          set_colnames(q) %>% gather(Order.q, Estimate) %>% 
-          mutate(SC = rep(level, length(q)), Size = rep(m_gamma, length(q)))
-        
-        
-        aL_table_alpha = c()
-        
-        for (i in 1:N){
+        if (datatype == 'abundance') {
           
-          x = data[data[,i]>0,i]
-          names(x) = rownames(data)[data[,i]>0]
-          
-          aL = iNEXT.3D:::phyBranchAL_Abu(phylo = PDtree, data = x, rootExtend = T, refT = reft)
+          aL = iNEXT.3D:::phyBranchAL_Abu(phylo = PDtree, data = data_gamma, rootExtend = T, refT = reft)
           aL$treeNabu$branch.length = aL$BLbyT[,1]
-          aL_table = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
+          aL_table_gamma = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
           
-          aL_table_alpha = rbind(aL_table_alpha, aL_table)
+          gamma = iNEXT.3D:::PhD.m.est(ai = aL_table_gamma$branch.abun, Lis = as.matrix(aL_table_gamma$branch.length), m = m_gamma, q = q, nt = n, reft = reft, cal = "PD") %>% t %>% as.data.frame %>% 
+            set_colnames(q) %>% gather(Order.q, Estimate) %>% 
+            mutate(SC = rep(level, length(q)), Size = rep(m_gamma, length(q)))
+          
+          
+          aL_table_alpha = c()
+          
+          for (i in 1:N){
+            
+            x = data[data[,i]>0,i]
+            names(x) = rownames(data)[data[,i]>0]
+            
+            aL = iNEXT.3D:::phyBranchAL_Abu(phylo = PDtree, data = x, rootExtend = T, refT = reft)
+            aL$treeNabu$branch.length = aL$BLbyT[,1]
+            aL_table = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
+            
+            aL_table_alpha = rbind(aL_table_alpha, aL_table)
+            
+          }
+          
+          
+          qPDm = iNEXT.3D:::PhD.m.est(ai = aL_table_alpha$branch.abun, Lis = as.matrix(aL_table_alpha$branch.length), m = m_alpha, q = q, nt = n, reft = reft, cal = "PD")
+          qPDm = qPDm/N
+          alpha = qPDm %>% t %>% as.data.frame %>% 
+            set_colnames(q) %>% gather(Order.q, Estimate) %>% 
+            mutate(SC = rep(level, length(q)), Size = rep(m_alpha, length(q)))
           
         }
         
-        
-        qPDm = iNEXT.3D:::PhD.m.est(ai = aL_table_alpha$branch.abun, Lis = as.matrix(aL_table_alpha$branch.length), m = m_alpha, q = q, nt = n, reft = reft, cal = "PD")
-        qPDm = qPDm/N
-        alpha = qPDm %>% t %>% as.data.frame %>% 
-          set_colnames(q) %>% gather(Order.q, Estimate) %>% 
-          mutate(SC = rep(level, length(q)), Size = rep(m_alpha, length(q)))
-        
-      }
-      
-              if (datatype == 'incidence_raw') {
-        
-        aL = iNEXT.3D:::phyBranchAL_Inc(phylo = PDtree, data = as.matrix(data_gamma_raw), datatype = "incidence_raw", refT = reft, rootExtend = T)
-        aL$treeNabu$branch.length = aL$BLbyT[,1]
-        aL_table_gamma = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
-        gamma = iNEXT.3D:::PhD.m.est(ai = aL_table_gamma$branch.abun, Lis=as.matrix(aL_table_gamma$branch.length), m = m_gamma, q = q, nt = n, reft = reft, cal = "PD") %>% t %>% as.data.frame %>% 
-          set_colnames(q) %>% gather(Order.q, Estimate) %>% 
-          mutate(SC = rep(level, length(q)), Size = rep(m_gamma, length(q)))
-        
-        aL_table_alpha = c()
-        
-        for (i in 1:N){
+        if (datatype == 'incidence_raw') {
           
-          x = data[[i]]
-          
-          aL = iNEXT.3D:::phyBranchAL_Inc(phylo = PDtree, data = x, datatype = "incidence_raw", rootExtend = T, refT = reft)
+          aL = iNEXT.3D:::phyBranchAL_Inc(phylo = PDtree, data = as.matrix(data_gamma_raw), datatype = "incidence_raw", refT = reft, rootExtend = T)
           aL$treeNabu$branch.length = aL$BLbyT[,1]
-          aL_table = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
+          aL_table_gamma = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
+          gamma = iNEXT.3D:::PhD.m.est(ai = aL_table_gamma$branch.abun, Lis=as.matrix(aL_table_gamma$branch.length), m = m_gamma, q = q, nt = n, reft = reft, cal = "PD") %>% t %>% as.data.frame %>% 
+            set_colnames(q) %>% gather(Order.q, Estimate) %>% 
+            mutate(SC = rep(level, length(q)), Size = rep(m_gamma, length(q)))
           
-          aL_table_alpha = rbind(aL_table_alpha, aL_table)
+          aL_table_alpha = c()
+          
+          for (i in 1:N){
+            
+            x = data[[i]]
+            
+            aL = iNEXT.3D:::phyBranchAL_Inc(phylo = PDtree, data = x, datatype = "incidence_raw", rootExtend = T, refT = reft)
+            aL$treeNabu$branch.length = aL$BLbyT[,1]
+            aL_table = aL$treeNabu %>% select(branch.abun, branch.length, tgroup)
+            
+            aL_table_alpha = rbind(aL_table_alpha, aL_table)
+            
+          }
+          
+          alpha = (iNEXT.3D:::PhD.m.est(ai = aL_table_alpha$branch.abun, Lis = as.matrix(aL_table_alpha$branch.length), m = m_alpha, q = q, nt = n, reft = reft, cal = "PD")/N) %>% t %>% as.data.frame %>% 
+            set_colnames(q) %>% gather(Order.q, Estimate) %>% 
+            mutate(SC = rep(level, length(q)), Size = rep(m_alpha, length(q)))
+          
           
         }
         
-        alpha = (iNEXT.3D:::PhD.m.est(ai = aL_table_alpha$branch.abun, Lis = as.matrix(aL_table_alpha$branch.length), m = m_alpha, q = q, nt = n, reft = reft, cal = "PD")/N) %>% t %>% as.data.frame %>% 
-          set_colnames(q) %>% gather(Order.q, Estimate) %>% 
-          mutate(SC = rep(level, length(q)), Size = rep(m_alpha, length(q)))
-        
-        
-      }
-        
       }
       
-   
+      
       
       gamma = (gamma %>% 
                  mutate(Method = ifelse(SC >= ref_gamma, ifelse(SC == ref_gamma, 'Observed', 'Extrapolation'), 'Rarefaction')))[,c(2,1,5,3,4)] %>% 
@@ -1233,7 +1269,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
           if (datatype == "abundance") {
             tree_bt = PDtree
             bootstrap_population = bootstrap_population_multiple_assemblage(data, 
-                                                                                           data_gamma, "abundance")
+                                                                            data_gamma, "abundance")
             p_bt = bootstrap_population
             unseen_p = p_bt[-(1:nrow(data)), ] %>% matrix(ncol = ncol(data))
             if (nrow(p_bt) > nrow(data) & sum(unseen_p) > 
@@ -1332,9 +1368,9 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
             bootstrap_data_alpha = bootstrap_data_alpha[bootstrap_data_alpha > 
                                                           0]
             m_gamma = sapply(level, function(i) coverage_to_size(bootstrap_data_gamma, 
-                                                                                i, datatype = "abundance"))
+                                                                 i, datatype = "abundance"))
             m_alpha = sapply(level, function(i) coverage_to_size(bootstrap_data_alpha, 
-                                                                                i, datatype = "abundance"))
+                                                                 i, datatype = "abundance"))
             
             
             if (PDtype == "AUC") {
@@ -1387,7 +1423,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
           if (datatype == "incidence_raw") {
             tree_bt = PDtree
             bootstrap_population = bootstrap_population_multiple_assemblage(data_2D, 
-                                                                                           data_gamma_freq, "incidence")
+                                                                            data_gamma_freq, "incidence")
             p_bt = bootstrap_population
             unseen_p = p_bt[-(1:nrow(data[[1]])), ] %>% 
               matrix(ncol = N)
@@ -1497,9 +1533,9 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
             bootstrap_data_alpha_freq = bootstrap_data_alpha_freq[bootstrap_data_alpha_freq > 
                                                                     0]
             m_gamma = sapply(level, function(i) coverage_to_size(bootstrap_data_gamma_freq, 
-                                                                                i, datatype = "incidence_freq"))
+                                                                 i, datatype = "incidence_freq"))
             m_alpha = sapply(level, function(i) coverage_to_size(bootstrap_data_alpha_freq, 
-                                                                                i, datatype = "incidence_freq"))
+                                                                 i, datatype = "incidence_freq"))
             
             
             if (PDtype == "AUC") {
@@ -2700,7 +2736,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         
         if (datatype == "abundance") {
           
-
+          
           gamma = data.frame(Order.q = rep(q, each = length(level)),
                              Estimate = PD_auc$gamma,
                              Coverage_real = rep(iNEXT.3D:::Coverage(data_gamma, "abundance",level),length(q)),
@@ -2718,19 +2754,19 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
         if (datatype == "incidence_raw") {
           
           gamma = data.frame(Order.q = rep(q, each = length(level)),
-            Estimate = PD_auc$gamma,
-            Coverage_real = rep(iNEXT.3D:::Coverage(data_gamma_freq, "incidence_freq",level),length(q)),
-            Size = rep(level, times = length(q)))
+                             Estimate = PD_auc$gamma,
+                             Coverage_real = rep(iNEXT.3D:::Coverage(data_gamma_freq, "incidence_freq",level),length(q)),
+                             Size = rep(level, times = length(q)))
           
           alpha = data.frame(Order.q = rep(q, each = length(level)),
-            Estimate = PD_auc$alpha,
-            Coverage_real = rep(iNEXT.3D:::Coverage(data_alpha_freq,"incidence_freq",level),length(q)),
-            Size = rep(level,times = length(q)))
+                             Estimate = PD_auc$alpha,
+                             Coverage_real = rep(iNEXT.3D:::Coverage(data_alpha_freq,"incidence_freq",level),length(q)),
+                             Size = rep(level,times = length(q)))
         }
         
       } else {
         
-
+        
         if (datatype == 'abundance') {
           
           aL = iNEXT.3D:::phyBranchAL_Abu(phylo = PDtree, data = data_gamma, rootExtend = T, refT = reft)
@@ -2800,7 +2836,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
       }
       
       
-
+      
       
       gamma = (gamma %>% 
                  mutate(Method = ifelse(Size >= ref_gamma, ifelse(Size == ref_gamma, 'Observed', 'Extrapolation'), 'Rarefaction')))[,c(2,1,5,3,4)] %>% 
@@ -2849,7 +2885,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
           if (datatype == "abundance") {
             tree_bt = PDtree
             bootstrap_population = bootstrap_population_multiple_assemblage(data, 
-                                                                                           data_gamma, "abundance")
+                                                                            data_gamma, "abundance")
             p_bt = bootstrap_population
             unseen_p = p_bt[-(1:nrow(data)), ] %>% matrix(ncol = ncol(data))
             if (nrow(p_bt) > nrow(data) & sum(unseen_p) > 
@@ -2992,7 +3028,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
           if (datatype == "incidence_raw") {
             tree_bt = PDtree
             bootstrap_population = bootstrap_population_multiple_assemblage(data_2D, 
-                                                                                           data_gamma_freq, "incidence")
+                                                                            data_gamma_freq, "incidence")
             p_bt = bootstrap_population
             unseen_p = p_bt[-(1:nrow(data[[1]])), ] %>% 
               matrix(ncol = N)
@@ -3827,7 +3863,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
   class(output) <- c("iNEXTbeta3D")
   return(output)
   
-  }
+}
 
 
 
@@ -3842,6 +3878,8 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' @param type Argument used only when \code{base = "coverage"}. \code{type = "B"} generates R/E sampling curves for gamma, alpha, and beta diversity, whereas \code{type = "D"} generates R/E sampling
 #' curves for four dissimilarity indices. The \code{type} argument is not required when plotting size-based R/E sampling curves for gamma and alpha diversity.
 #'
+#' @details To plot complete rarefaction and extrapolation curves, first run \code{iNEXTbeta3D()} using the default \code{level = NULL}. Examples 2 and 5 in the vignette demonstrate numerical estimates at user-specified levels; use the corresponding default analyses in Examples 1 and 3 for full sampling curves.
+#'
 #' @return When the input was generated with \code{by_pair = FALSE}, the function returns a single \code{ggplot} object that can be customized using \code{ggplot2}. 
 #' When the input was generated with \code{by_pair = TRUE}, the function returns a named list of \code{ggplot} objects, with one plot for each dataset and different pairs of assemblages distinguished by color.
 #'
@@ -3852,7 +3890,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' # See Example 1 in the iNEXT.beta3D vignette for details.
 #' 
 #' data(Brazil_rainforests)
-#' output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+#' output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10)
 #' 
 #' ggiNEXTbeta3D(output_TDc_abun, type = 'B')
@@ -3862,7 +3900,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' # Size-based rarefaction and extrapolation sampling curves 
 #' 
 #' data(Brazil_rainforests)
-#' output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+#' output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10)
 #' 
 #' ggiNEXTbeta3D(output_TDs_abun)
@@ -3870,7 +3908,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' \dontrun{
 #' ## (Graphic Display) Taxonomic diversity for incidence data
 #' # Coverage-based rarefaction and extrapolation sampling curves 
-#' # See Example 2 in the iNEXT.beta3D vignette for details.
+#' # See Example 3 in the iNEXT.beta3D vignette for details.
 #' 
 #' data(Second_growth_forests)
 #' output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -3891,7 +3929,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #'
 #'
 #' # Coverage-based rarefaction and extrapolation sampling curves for every pair of assemblages
-#' # See Example 3 in the iNEXT.beta3D vignette for details.
+#' # See Example 4 in the iNEXT.beta3D vignette for details.
 #'
 #' output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
 #'                                    datatype = 'incidence_raw', base = "coverage",
@@ -3906,11 +3944,11 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' 
 #' ## (Graphic Display) Phylogenetic diversity for abundance data
 #' # Coverage-based rarefaction and extrapolation sampling curves 
-#' # See Example 4 in the iNEXT.beta3D vignette for details.
+#' # See Example 6 in the iNEXT.beta3D vignette for details.
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10, 
 #'                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 #' 
@@ -3922,7 +3960,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10, 
 #'                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 #' 
@@ -3932,11 +3970,11 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' ## (Graphic Display) Functional diversity for abundance data when all threshold levels 
 #' ## from 0 to 1 are considered
 #' # Coverage-based rarefaction and extrapolation sampling curves 
-#' # See Example 5 in the iNEXT.beta3D vignette for details.
+#' # See Example 7 in the iNEXT.beta3D vignette for details.
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                               datatype = 'abundance', base = "coverage", nboot = 10, 
 #'                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 #' 
@@ -3948,7 +3986,7 @@ iNEXTbeta3D = function(data, diversity = 'TD', q = c(0, 1, 2), datatype = 'abund
 #' 
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                               datatype = 'abundance', base = "size", nboot = 10, 
 #'                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 #' 
@@ -3993,7 +4031,7 @@ ggiNEXTbeta3D = function(output, type = 'B'){
   make_single_plot <- function(df, xvar, xlab, ylab){
     lty <- c(Rarefaction="solid", Extrapolation="dashed")
     df$Method <- factor(df$Method, levels=c("Rarefaction","Extrapolation","Observed"))
-
+    
     if("Pair" %in% colnames(df)) df$PlotGroup <- df$Pair else df$PlotGroup <- df$Dataset
     n_group <- length(unique(df$PlotGroup))
     cbPalette <- c("#D55E00", "#0072B2", "#330066", "#C4A484", "#999999", "#E69F00", "#56B4E9", "#CC79A7", "#009E73")
@@ -4010,9 +4048,9 @@ ggiNEXTbeta3D = function(output, type = 'B'){
     
     if(xvar=="SC"){
       fig <- ggplot(df, aes(x=SC, y=Estimate, col=PlotGroup, group=interaction(PlotGroup,div_type,Order.q,Method)))
-      } else {
-        fig <- ggplot(df, aes(x=Size, y=Estimate, col=PlotGroup, group=interaction(PlotGroup,div_type,Order.q,Method)))
-      }
+    } else {
+      fig <- ggplot(df, aes(x=Size, y=Estimate, col=PlotGroup, group=interaction(PlotGroup,div_type,Order.q,Method)))
+    }
     fig <- fig +
       geom_line(data=subset(df, Method!="Observed"), aes(linetype=Method), size=1.1) +
       scale_linetype_manual(values=lty) +
@@ -4032,7 +4070,7 @@ ggiNEXTbeta3D = function(output, type = 'B'){
     
     return(fig)
   }
-
+  
   
   if ((length(output[[1]]) == 7 & type == "B") | (length(output[[1]]) == 2)) {
     
@@ -4104,7 +4142,7 @@ ggiNEXTbeta3D = function(output, type = 'B'){
       beta = lapply(output, function(y) {
         
         tmp = y[["beta"]]
-      
+        
         tmp = add_alpha_size(y, tmp)
         
         tmp[tmp == 'Observed_SC(n, alpha)'] = tmp[tmp == 'Observed_SC(T, alpha)'] = 'Observed'
@@ -4262,7 +4300,7 @@ ggiNEXTbeta3D = function(output, type = 'B'){
       # U = U %>% filter(Method != 'Observed')
       # V = V %>% filter(Method != 'Observed')
       # S = S %>% filter(Method != 'Observed')
-     
+      
       
       # # Dropping out the points extrapolated over double reference size
       # c1 = data.frame() ; u1 = data.frame() ; v1 = data.frame() ; s1 = data.frame()
@@ -4305,7 +4343,7 @@ ggiNEXTbeta3D = function(output, type = 'B'){
           
         }
       }
-
+      
       
     }
     
@@ -4688,8 +4726,8 @@ ggplotColors <- function(g){
 #' Data Information for Reference Samples
 #'
 #' \code{DataInfobeta3D()} provides basic information about (1) the reference sample from each individual assemblage, (2) the gamma reference sample from the pooled assemblage, and (3) the alpha reference sample from the joint assemblage, for taxonomic (TD), phylogenetic (PD), and functional (FD) diversity.
-#' @param data For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each element representing one dataset.\cr
-#' For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each outer-list element representing one dataset.
+#' @param data For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each matrix/data. representing one dataset.\cr
+#' For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset.
 #' @param diversity Selection of the diversity type: \code{diversity = "TD"} for taxonomic diversity, \code{diversity = "PD"} for phylogenetic diversity, and \code{diversity = "FD"} for functional diversity.
 #' @param datatype Type of input data: individual-based abundance data (\code{datatype = "abundance"}) or sampling-unit-based incidence data (\code{datatype = "incidence_raw"}). For incidence raw data, each species-by-sampling-unit matrix contains only 0 (non-detection) or 1 (detection).
 #' @param PDtree Required when \code{diversity = "PD"}. A phylogenetic tree (an R \code{phylo} object) spanning all observed species across the input datasets. The tree can be imported from a file in Newick format.
@@ -4717,14 +4755,16 @@ ggplotColors <- function(g){
 #' 
 #' @examples
 #' ## (Data Information) Taxonomic diversity for abundance data
+#' # See Example 1 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Brazil_rainforests)
-#' info_TD_abun = DataInfobeta3D(data = Brazil_rainforests[1 :2], diversity = 'TD', 
+#' info_TD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'TD', 
 #'                               datatype = 'abundance')
 #' info_TD_abun
 #' 
 #' 
 #' 
 #' ## (Data Information) Taxonomic diversity for incidence data (all assemblages as a whole)
+#' # See Example 3 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Second_growth_forests)
 #' info_TD_inci = DataInfobeta3D(data = Second_growth_forests, diversity = 'TD',
 #'                               datatype = 'incidence_raw')
@@ -4732,6 +4772,7 @@ ggplotColors <- function(g){
 #' 
 #' 
 #' ## (Data Information) Taxonomic diversity for incidence data for every pair of assemblages
+#' # See Example 4 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Second_growth_forests)
 #' info_TD_inci_pair = DataInfobeta3D(data = Second_growth_forests, diversity = 'TD',
 #'                                    datatype = 'incidence_raw', by_pair = TRUE)
@@ -4740,33 +4781,37 @@ ggplotColors <- function(g){
 #' \donttest{
 #'
 #' ## (Data Information) Mean phylogenetic diversity for abundance data 
+#' # See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                                   datatype = 'abundance', PDtype = 'meanPD', PDtree = Brazil_tree,
 #'                                   PDreftime = NULL)
 #' info_meanPD_abun
 #' 
 #' ## (Data Information) Phylogenetic diversity (AUC) for abundance data 
+#' # See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Brazil_rainforests)
 #' data(Brazil_tree)
-#' info_PDAUC_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+#' info_PDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
 #'                                   datatype = 'abundance', PDtype = 'AUC',
 #'                                   PDtree = Brazil_tree)
 #' info_PDAUC_abun 
 #' 
 #' ## (Data Information) Functional diversity for abundance data under a specified threshold level
+#' # See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                                  datatype = 'abundance', FDdistM = Brazil_distM, 
 #'                                  FDtype = 'tau_value', FDtau = NULL)
 #' info_FDtau_abun
 #' 
 #' ## (Data Information) Functional diversity for abundance data when all threshold levels
+#' # See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
 #' data(Brazil_rainforests)
 #' data(Brazil_distM)
-#' info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+#' info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
 #'                                  datatype = 'abundance', FDdistM = Brazil_distM, FDtype = 'AUC')
 #' info_FDAUC_abun
 #' }
@@ -4989,7 +5034,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
         
         return(rbind(single, multiple) %>% cbind(Dataset = names(data)[i],.) %>% .[,1:11])
         
-        }) %>% do.call(rbind,.)
+      }) %>% do.call(rbind,.)
     }
     
     if (datatype == "incidence_raw") {
@@ -5038,7 +5083,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
         
         return(rbind(single, multiple) %>% cbind(Dataset = names(data)[i],.) %>% .[,1:12])
         
-        }) %>% do.call(rbind,.)
+      }) %>% do.call(rbind,.)
     }
     
   }
@@ -5047,7 +5092,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
     
     if(is.null(PDreftime)) PDreftime = H_max else if (PDreftime <= 0) { 
       stop("Reference time must be greater than 0. Use NULL to set it to pooled tree height.", call. = FALSE)
-      }
+    }
     
     
     if (datatype == "abundance") {
@@ -5059,7 +5104,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
         
         single = DataInfo3D(x, diversity = "PD", datatype = "abundance", PDtree = PDtree, PDreftime = PDreftime, PDtype = "meanPD")
         
-
+        
         if (by_pair == FALSE) {
           
           data_gamma = rowSums(x)
@@ -5177,7 +5222,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
         return(rbind(single, multiple) %>% cbind(Dataset = names(data)[i],.))
         
       }) %>% do.call(rbind,.)
-      }
+    }
     
     if (datatype == "incidence_raw") {
       
@@ -5188,7 +5233,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
         
         single = DataInfo3D(x, diversity = "PD", datatype = "incidence_raw", PDtree = PDtree, PDreftime = PDreftime, PDtype = "meanPD")
         
-       
+        
         if (by_pair == FALSE) {
           
           data_gamma = Reduce('+', x)
@@ -5308,9 +5353,9 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
   
   if (diversity == "PD" & PDtype == "AUC") {
     
-
+    
     PDreftime = H_max
-
+    
     
     
     if (datatype == "abundance") {
@@ -5369,7 +5414,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
     }
     
     
-
+    
     if (datatype == "incidence_raw") {
       
       output = lapply(1:length(data), function(i) {
@@ -5398,7 +5443,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
           multiple = DataInfo3D(
             list("Pooled assemblage" =c(ncol(data_gamma), as.vector(rowSums(data_gamma))),
                  "Joint assemblage" = c(ncol(data_alpha), as.vector(rowSums(data_alpha)))),
-                  datatype = "incidence_freq")
+            datatype = "incidence_freq")
           
           multiple = multiple[, c("Assemblage", "T", "U", "S.obs", "SC(T)", "SC(2T)")]
           
@@ -5422,7 +5467,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
             tmp = DataInfo3D(
               list("Pooled assemblage" = c(ncol(data_gamma), as.vector(rowSums(data_gamma))),
                    "Joint assemblage" = c(ncol(data_alpha), as.vector(rowSums(data_alpha)))),
-                    datatype = "incidence_freq")
+              datatype = "incidence_freq")
             
             tmp = tmp[, c("Assemblage", "T", "U", "S.obs", "SC(T)", "SC(2T)")]
             
@@ -5448,7 +5493,7 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
     
     rownames(output) = NULL
   }
-    
+  
   if (diversity == "FD" & FDtype == "tau_value") {
     
     FDdistM = as.matrix(FDdistM)
@@ -5993,14 +6038,14 @@ DataInfobeta3D = function(data, diversity = 'TD', datatype = 'abundance', PDtype
       
       return(out)
       
-      }) %>% do.call(rbind,.)
+    }) %>% do.call(rbind,.)
     
     rownames(output) = NULL
-    }
+  }
   
   return(output)
   
-  }
+}
 
 
 
@@ -6029,7 +6074,7 @@ print.iNEXTbeta3D <- function(x, ...){
       
       num_cols <- sapply(out, is.numeric)
       out[, num_cols] <- lapply(out[, num_cols, drop = FALSE], round, 4)
-
+      
       ## Added by KaiHsiang 2024/11/11
       if ("Pair" %in% colnames(out)) {
         
@@ -6051,7 +6096,7 @@ print.iNEXTbeta3D <- function(x, ...){
     names(tmp) = names(y)
     
     return(tmp)
-    }
+  }
   )
   
   print(res)
@@ -6065,9 +6110,9 @@ print.iNEXTbeta3D <- function(x, ...){
 
 ## ========== no visible global variable binding for R CMD check ========== ##
 utils::globalVariables(c(".", "branch.abun", "branch.length", "tgroup", "Method",
-  "Size", "SC", "Estimate", "Dataset", "div_type", "LCL", "UCL",
-  "Order.q", "s.e.", "label", "Alpha", "Alpha_meanPD", "Diversity", "Gamma", "Gamma_meanPD",
-  "PD", "PD.obs", "PlotGroup", "mT", "obs_size"
+                         "Size", "SC", "Estimate", "Dataset", "div_type", "LCL", "UCL",
+                         "Order.q", "s.e.", "label", "Alpha", "Alpha_meanPD", "Diversity", "Gamma", "Gamma_meanPD",
+                         "PD", "PD.obs", "PlotGroup", "mT", "obs_size"
 ))
 
 

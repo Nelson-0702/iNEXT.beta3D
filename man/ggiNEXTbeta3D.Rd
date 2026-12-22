@@ -19,6 +19,9 @@ When the input was generated with \code{by_pair = TRUE}, the function returns a 
 \description{
 \code{ggiNEXTbeta3D()} is a plotting function based on \code{ggplot2} that generates sample-size-based and coverage-based rarefaction and extrapolation (R/E) sampling curves from \code{iNEXTbeta3D()} output. It supports results generated with both \code{by_pair = FALSE} and \code{by_pair = TRUE}.
 }
+\details{
+To plot complete rarefaction and extrapolation curves, first run \code{iNEXTbeta3D()} using the default \code{level = NULL}. Examples 2 and 5 in the vignette demonstrate numerical estimates at user-specified levels; use the corresponding default analyses in Examples 1 and 3 for full sampling curves.
+}
 \examples{
 \donttest{
 ## (Graphic Display) Taxonomic diversity for abundance data
@@ -26,7 +29,7 @@ When the input was generated with \code{by_pair = TRUE}, the function returns a 
 # See Example 1 in the iNEXT.beta3D vignette for details.
 
 data(Brazil_rainforests)
-output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
                               datatype = 'abundance', base = "coverage", nboot = 10)
 
 ggiNEXTbeta3D(output_TDc_abun, type = 'B')
@@ -36,7 +39,7 @@ ggiNEXTbeta3D(output_TDc_abun, type = 'D')
 # Size-based rarefaction and extrapolation sampling curves 
 
 data(Brazil_rainforests)
-output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
                               datatype = 'abundance', base = "size", nboot = 10)
 
 ggiNEXTbeta3D(output_TDs_abun)
@@ -44,7 +47,7 @@ ggiNEXTbeta3D(output_TDs_abun)
 \dontrun{
 ## (Graphic Display) Taxonomic diversity for incidence data
 # Coverage-based rarefaction and extrapolation sampling curves 
-# See Example 2 in the iNEXT.beta3D vignette for details.
+# See Example 3 in the iNEXT.beta3D vignette for details.
 
 data(Second_growth_forests)
 output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -65,7 +68,7 @@ ggiNEXTbeta3D(output_TDs_inci)
 
 
 # Coverage-based rarefaction and extrapolation sampling curves for every pair of assemblages
-# See Example 3 in the iNEXT.beta3D vignette for details.
+# See Example 4 in the iNEXT.beta3D vignette for details.
 
 output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
                                    datatype = 'incidence_raw', base = "coverage",
@@ -80,11 +83,11 @@ plot_TDc_inci_pair[["JE_2005_2011_2017"]]
 
 ## (Graphic Display) Phylogenetic diversity for abundance data
 # Coverage-based rarefaction and extrapolation sampling curves 
-# See Example 4 in the iNEXT.beta3D vignette for details.
+# See Example 6 in the iNEXT.beta3D vignette for details.
 
 data(Brazil_rainforests)
 data(Brazil_tree)
-output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
                               datatype = 'abundance', base = "coverage", nboot = 10, 
                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 
@@ -96,7 +99,7 @@ ggiNEXTbeta3D(output_PDc_abun, type = 'D')
 
 data(Brazil_rainforests)
 data(Brazil_tree)
-output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
                               datatype = 'abundance', base = "size", nboot = 10, 
                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 
@@ -106,11 +109,11 @@ ggiNEXTbeta3D(output_PDs_abun)
 ## (Graphic Display) Functional diversity for abundance data when all threshold levels 
 ## from 0 to 1 are considered
 # Coverage-based rarefaction and extrapolation sampling curves 
-# See Example 5 in the iNEXT.beta3D vignette for details.
+# See Example 7 in the iNEXT.beta3D vignette for details.
 
 data(Brazil_rainforests)
 data(Brazil_distM)
-output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
                               datatype = 'abundance', base = "coverage", nboot = 10, 
                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 
@@ -122,7 +125,7 @@ ggiNEXTbeta3D(output_FDc_abun, type = 'D')
 
 data(Brazil_rainforests)
 data(Brazil_distM)
-output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
                               datatype = 'abundance', base = "size", nboot = 10, 
                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 

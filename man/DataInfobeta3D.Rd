@@ -18,8 +18,8 @@ DataInfobeta3D(
 )
 }
 \arguments{
-\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each element representing one dataset.\cr
-For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each outer-list element representing one dataset.}
+\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each matrix/data. representing one dataset.\cr
+For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset.}
 
 \item{diversity}{Selection of the diversity type: \code{diversity = "TD"} for taxonomic diversity, \code{diversity = "PD"} for phylogenetic diversity, and \code{diversity = "FD"} for functional diversity.}
 
@@ -57,14 +57,16 @@ For TD, the output also includes the first five species incidence frequency coun
 }
 \examples{
 ## (Data Information) Taxonomic diversity for abundance data
+# See Example 1 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
-info_TD_abun = DataInfobeta3D(data = Brazil_rainforests[1 :2], diversity = 'TD', 
+info_TD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'TD', 
                               datatype = 'abundance')
 info_TD_abun
 
 
 
 ## (Data Information) Taxonomic diversity for incidence data (all assemblages as a whole)
+# See Example 3 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Second_growth_forests)
 info_TD_inci = DataInfobeta3D(data = Second_growth_forests, diversity = 'TD',
                               datatype = 'incidence_raw')
@@ -72,6 +74,7 @@ info_TD_inci
 
 
 ## (Data Information) Taxonomic diversity for incidence data for every pair of assemblages
+# See Example 4 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Second_growth_forests)
 info_TD_inci_pair = DataInfobeta3D(data = Second_growth_forests, diversity = 'TD',
                                    datatype = 'incidence_raw', by_pair = TRUE)
@@ -80,33 +83,37 @@ info_TD_inci_pair
 \donttest{
 
 ## (Data Information) Mean phylogenetic diversity for abundance data 
+# See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
 data(Brazil_tree)
-info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
                                   datatype = 'abundance', PDtype = 'meanPD', PDtree = Brazil_tree,
                                   PDreftime = NULL)
 info_meanPD_abun
 
 ## (Data Information) Phylogenetic diversity (AUC) for abundance data 
+# See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
 data(Brazil_tree)
-info_PDAUC_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+info_PDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
                                   datatype = 'abundance', PDtype = 'AUC',
                                   PDtree = Brazil_tree)
 info_PDAUC_abun 
 
 ## (Data Information) Functional diversity for abundance data under a specified threshold level
+# See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
 data(Brazil_distM)
-info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
                                  datatype = 'abundance', FDdistM = Brazil_distM, 
                                  FDtype = 'tau_value', FDtau = NULL)
 info_FDtau_abun
 
 ## (Data Information) Functional diversity for abundance data when all threshold levels
+# See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
 data(Brazil_distM)
-info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
                                  datatype = 'abundance', FDdistM = Brazil_distM, FDtype = 'AUC')
 info_FDAUC_abun
 }

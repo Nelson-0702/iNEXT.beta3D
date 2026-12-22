@@ -23,16 +23,19 @@ library(iNEXT.beta3D)
 ```
 
 
-<!-- <font color=#FF6781>
-Latest update in Nov. 2024: In earlier versions, diversity decomposition (alpha, beta, gamma, and dissimilarity) was performed only for all assemblages within each dataset. In the updated version, we added a logical argument "by_pair" to the main function "iNEXTbeta3D" to specify whether diversity decomposition is performed for every pair of assemblages. If "by_pair = TRUE", alpha, beta, gamma diversity and dissimilarity are computed for every pair of assemblages in the input data; if "by_pair = FALSE", they are computed jointly for all K assemblages (where K may be greater than two). The default is "by_pair = FALSE".
 
-In addition, we added an AUC-based phylogenetic diversity measure ("PDtype = AUC"), which integrates mean phylogenetic diversity over all time reference points from zero to the age of the root. The default setting for phylogenetic diversity is now "PDtype = AUC".
-</font>-->
+Two new features have been added:
+
+**(1) Expanded options for phylogenetic diversity measures:** Users can now choose between mean phylogenetic diversity (meanPD) evaluated at a specified reference time and an overall measure (AUC, Area Under the Curve) that integrates and averages the meanPD profile over all plausible reference times, ranging from 0 to the root age of the phylogenetic tree. The AUC measure is now set as the default, although its computation is more time-consuming.
+
+The root age is a typical choice of reference time for the meanPD measure. When the root age is large, meanPD may yield relatively low values. This is *not* a mathematical flaw; rather, it correctly reflects the fact that the effective number of lineages with long lineage length is necessarily low.
+
+**(2) Output for every pair of assemblages**: When a dataset contains N assemblages (N > 2), the previous version provided, for each of the three dimensions of biodiversity (TD, PD, and FD), estimates of gamma, alpha, and beta diversity, along with the associated dissimilarity among, for all N assemblages considered jointly. In this updated version, users can optionally obtain the corresponding diversity and dissimilarity estimates for every possible pair of assemblages.
 
 
 The package `iNEXT.beta3D` (iNterpolation and EXTrapolation with beta diversity for three dimensions of biodiversity) is a sequel to `iNEXT`. The three dimensions (3D) of biodiversity include <font color=#FF6781>taxonomic diversity (TD)</font>, <font color=#FF6781>phylogenetic diversity (PD)</font> and <font color=#FF6781>functional diversity (FD)</font>. This document provides an introduction demonstrating how to run `iNEXT.beta3D`. An online version [iNEXT.beta3D Online](https://chao.shinyapps.io/iNEXTbeta3D/) is also available for users without an R background.
 
-A unified framework based on Hill numbers (for TD) and their generalizations, Hill-Chao numbers (for PD and FD), is adopted in the package. TD quantifies the effective number of species, meanPD (PD divided by reference time) quantifies the effective number of lineages, and FD quantifies the effective number of virtual functional groups (or functional "species"). Thus, TD, meanPD, and FD
+A unified framework based on Hill numbers (for TD) and their generalizations, Hill-Chao numbers (for PD and FD), is adopted in the package. TD quantifies the effective number of species, PD quantifies the effective total branch length, meanPD (PD divided by reference time) quantifies the effective number of lineages, and FD quantifies the effective number of virtual functional groups (or functional "species"). Thus, TD, meanPD, and FD
 are all expressed in comparable units of species/lineage equivalents, allowing meaningful comparisons across the three dimensions of biodiversity; see Chao et al. (2021) for a review of the unified framework.
 
 For each of the three dimensions, iNEXT.beta3D focuses on the multiplicative decomposition of diversity (beta = gamma/alpha, expressed in units of effective number of assemblages) for orders q = 0, 1 and 2, based on sampling data. The resulting 3D beta diversity quantifies the extent of among-assemblage differentiation, reflecting changes in species, lineages, or functional-groups composition and their abundances across assemblages.
@@ -52,9 +55,10 @@ If you publish work based on results obtained from `iNEXT.beta3D`, please cite a
 
 - Chao, A., Chiu, C.-H., Hu, K.-H., and Zelený, D. (2023a). Revisiting Alwyn H. Gentry's forest transect data: a statistical sampling-model-based approach. <i>Japanese Journal of Statistics and Data Science</i>, 6, 861-884. (https://doi.org/10.1007/s42081-023-00214-1) 
 
+- Chao, A., Lee, Y.-T., Lin, K.-L., and Chuang, P.-Y. (2026). The iNEXT.beta3D package: interpolation and extrapolation with beta diversity for three dimensions of biodiversity. R package version 1.1.0.  
+
 - Chao, A., Thorn, S., Chiu, C.-H., Moyes, F., Hu, K.-H., Chazdon, R. L., Wu, J., Magnago, L. F. S., Dornelas, M., Zelený, D., Colwell, R. K., and Magurran, A. E. (2023b). Rarefaction and extrapolation with beta diversity under a framework of Hill numbers: the iNEXT.beta3D standardization. <i>Ecological Monographs</i> e1588.(https://doi.org/10.1002/ecm.1588) 
 
-- Chao, A., Lee, Y.-T., Lin, K.-L., and Chuang, P.-Y. (2026). The iNEXT.beta3D package: interpolation and extrapolation with beta diversity for three dimensions of biodiversity. R package version 1.1.0.  
 
 ## SOFTWARE NEEDED TO RUN iNEXT.beta3D IN R
 - Required: [R](https://cran.r-project.org/)
@@ -95,7 +99,7 @@ To assess taxonomic, phylogenetic, and functional beta diversity among assemblag
 
 
 1. Individual-based abundance data (`datatype = "abundance"`):
-The input data for a single dataset with N assemblages should be arranged as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Species names (or unique identification codes) should be used as row names, and assemblage names as column names. Users can input multiple datasets collected from different localities, regions, plots, time periods, or other sampling contexts. The input for multiple datasets is a list of matrices/data.frames, with each element representing one dataset. Different datasets may contain different numbers of assemblages. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
+The input data for a single dataset with N assemblages should be arranged as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Species names (or unique identification codes) should be used as row names, and assemblage names as column names. Users can input multiple datasets collected from different localities, regions, plots, time periods, or other sampling contexts. The input for multiple datasets is a list of matrices/data.frames, with each matrix/data.frame representing one dataset. Different datasets may contain different numbers of assemblages. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
 
 
 2. Sampling-unit-based incidence raw data (`datatype = "incidence_raw"`):
@@ -224,9 +228,9 @@ table td code {
 <td align="center"><code>data</code></td>
 <td align="left">
 
-For <code>datatype = "abundance"</code>, data for a single dataset can be provided as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a <code>list</code> of such <code>matrices/data.frames</code>, with each element representing one dataset.
+For <code>datatype = "abundance"</code>, data for a single dataset can be provided as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a <code>list</code> of such <code>matrices/data.frames</code>, with each matrix/data.frame representing one dataset.
 
-For <code>datatype = "incidence_raw"</code>, data for a single dataset should be provided as a <code>list</code> of species-by-sampling-unit incidence <code>matrices/data.frames</code>, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each outer-list element representing one dataset. </td></tr>
+For <code>datatype = "incidence_raw"</code>, data for a single dataset should be provided as a <code>list</code> of species-by-sampling-unit incidence <code>matrices/data.frames</code>, with each matrix/data.frame representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each inner list representing one dataset. </td></tr>
 
 
 <tr class="even">
@@ -472,7 +476,33 @@ ggiNEXTbeta3D(output_TDs_abun)
 
 
 
-### EXAMPLE 2: Incidence raw data with default sample sizes or coverage values (all assemblages as a whole)
+### EXAMPLE 2: Abundance data with user-specified sample sizes or coverage values
+
+In addition to the default levels, the `level` argument allows users to obtain standardized estimates at selected sample coverage values or sample sizes. For q = 0, we recommend that sample sizes do not exceed twice the reference sample size. Correspondingly, coverage values should not exceed SC(2n, gamma) for gamma diversity or SC(2n, alpha) for alpha and beta diversity and the four dissimilarity measures. These reference coverage values can be obtained from `DataInfobeta3D()`. For q = 1 and 2, estimates may extend to complete coverage when supported by the data.
+
+The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at 85% sample coverage. Only the beta diversity results for the two datasets are displayed.
+
+```{r}
+data(Brazil_rainforests)
+
+output_TDc_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+                                    datatype = 'abundance', base = "coverage",
+                                    level = 0.85, nboot = 10)
+do.call(rbind, lapply(output_TDc_abun_level, function(x) x$beta))
+```
+
+Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at 300 and 500 individuals. Only the gamma diversity results for the two datasets are displayed.
+
+```{r}
+output_TDs_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+                                    datatype = 'abundance', base = "size",
+                                    level = c(300, 500), nboot = 10)
+do.call(rbind, lapply(output_TDs_abun_level, function(x) x$gamma))
+```
+
+To obtain complete R/E sampling curves, use the default setting (`level = NULL`) in `iNEXTbeta3D()` and then plot the results using `ggiNEXTbeta3D()`, as illustrated in Example 1.
+
+### EXAMPLE 3: Incidence raw data with default sample sizes or coverage values (all assemblages as a whole)
 
 We use the `Second_growth_forests` incidence raw data to compute coverage-based standardized taxonomic gamma, alpha, and beta diversity, as well as four dissimilarity indices, by setting `base = "coverage"`. Size-based standardized taxonomic gamma and alpha diversity can also be computed by setting `base = "size"`. Run the following code to perform coverage-based analysis of the incidence raw data. The resulting output is similar in structure to that for abundance data and is therefore omitted.
 
@@ -539,7 +569,7 @@ ggiNEXTbeta3D(output_TDs_inci)
 ```
 
 
-### EXAMPLE 3: Incidence raw data with default sample sizes or coverage values for every pair of assemblages
+### EXAMPLE 4: Incidence raw data with default sample sizes or coverage values for every pair of assemblages
 
 When a dataset contains N assemblages (N > 2), as in the `Second_growth_forests` incidence dataset (N = 3), the default output from `iNEXTbeta3D()` provides gamma, alpha, and beta diversity, as well as dissimilarity, for all N assemblages considered as a whole. By setting `by_pair = TRUE`, users can obtain the corresponding output for every pair of assemblages. Here, we use the `Second_growth_forests` data to assess pairwise temporal beta diversity among three years (2005 vs. 2011, 2005 vs. 2017, and 2011 vs. 2017) within each forest.
 
@@ -610,9 +640,35 @@ plot_TDs_inci_pair[["CR_2005_2011_2017"]]
 
 
 
+### EXAMPLE 5: Incidence raw data with user-specified sample sizes or coverage values
+
+In addition to the default levels, the `level` argument allows users to obtain standardized estimates at selected sample coverage values or sample sizes. For q = 0, we recommend that sample sizes do not exceed twice the reference sample size. Correspondingly, coverage values should not exceed SC(2T, gamma) for gamma diversity or SC(2T, alpha) for alpha and beta diversity and the four dissimilarity measures. These reference coverage values can be obtained from `DataInfobeta3D()`. For q = 1 and 2, estimates may extend to complete coverage when supported by the data.
+
+The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at 90% and 95% sample coverage. Only the beta diversity results for the two datasets are displayed.
+
+```{r}
+data(Second_growth_forests)
+
+output_TDc_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+                                    datatype = 'incidence_raw', base = "coverage",
+                                    level = c(0.90, 0.95), nboot = 10)
+do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+```
+
+Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at 100 and 200 sampling units. Only the gamma diversity results for the two datasets are displayed.
+
+```{r}
+output_TDs_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+                                    datatype = 'incidence_raw', base = "size",
+                                    level = c(100, 200), nboot = 10)
+do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
+```
+
+To obtain complete R/E sampling curves, use the default setting (`level = NULL`) in `iNEXTbeta3D()` and then plot the results using `ggiNEXTbeta3D()`, as illustrated in Example 3.
+
 ## <span style="color:blue;">PHYLOGENETIC DIVERSITY (PD): RAREFACTION/EXTRAPOLATION VIA EXAMPLES</span>
 
-### EXAMPLE 4: Abundance data with default sample sizes or coverage values
+### EXAMPLE 6: Abundance data with default sample sizes or coverage values
 
 As with taxonomic diversity, `iNEXTbeta3D()` computes coverage-based standardized phylogenetic gamma, alpha, and beta diversity, as well as four dissimilarity indices. It also computes size-based standardized phylogenetic gamma and alpha diversity. To perform PD analysis, a phylogenetic tree spanning all species observed across the input datasets is required. The species names (or identification codes) in the phylogenetic tree must exactly match those in the corresponding abundance or incidence data. Two types of phylogenetic rarefaction and extrapolation (R/E) sampling curves, coverage-based and size-based, are also provided.
 
@@ -686,7 +742,7 @@ ggiNEXTbeta3D(output_PDs_abun)
 
 ## <span style="color:blue;">FUNCTIONAL DIVERSITY (FD): RAREFACTION/EXTRAPOLATION VIA EXAMPLES</span>
 
-### EXAMPLE 5: Abundance data with default sample sizes or coverage values
+### EXAMPLE 7: Abundance data with default sample sizes or coverage values
 
 As with taxonomic and phylogenetic diversity, `iNEXTbeta3D()` computes coverage-based standardized functional gamma, alpha, and beta diversity, as well as four dissimilarity indices. It also computes size-based standardized functional gamma and alpha diversity. To perform FD analysis, a species pairwise distance matrix covering all species observed across the input datasets is required. The species names (or identification codes) in the distance matrix must exactly match those in the corresponding abundance or incidence data. Two types of functional rarefaction and extrapolation (R/E) sampling curves, coverage-based and size-based, are also provided.
 

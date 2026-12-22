@@ -98,6 +98,14 @@ Similar output columns are provided for \code{base = "size"}, where applicable.
 \code{iNEXTbeta3D()} computes standardized 3D gamma and alpha diversity estimates at common sample sizes, or gamma, alpha, and beta diversity, as well as four dissimilarity indices, at common sample coverage levels.
 Estimates can be obtained at default or user-specified sample sizes or coverage levels. See Chao et al. (2023b) for the theory.
 }
+\section{New features in version 1.1.0}{
+
+\enumerate{
+  \item \strong{Phylogenetic diversity:} Users can select \code{PDtype = "meanPD"} at a fixed reference time (the root age by default), or \code{PDtype = "AUC"}, which integrates and averages meanPD across reference times from zero to the root age. A large reference time may yield low meanPD values, correctly reflecting the small effective number of lineages of that length. AUC reduces dependence on a single reference time and is now the default.
+  \item \strong{Pairwise diversity and dissimilarity:} For TD, PD, and FD, users may now obtain gamma, alpha, and beta diversity and dissimilarity for every pair of assemblages using \code{by_pair = TRUE}. The default, \code{by_pair = FALSE}, retains the analysis of all assemblages within each dataset as a whole.
+}
+}
+
 \examples{
 
 ## (R/E Analysis) Taxonomic diversity for abundance data
@@ -105,7 +113,7 @@ Estimates can be obtained at default or user-specified sample sizes or coverage 
 # See Example 1 in the iNEXT.beta3D vignette for details and graphical output.
 
 data(Brazil_rainforests)
-output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
                               datatype = 'abundance', base = "coverage", nboot = 10)
 output_TDc_abun
 
@@ -115,7 +123,7 @@ output_TDc_abun
 # Size-based standardized TD estimates and related statistics
 
 data(Brazil_rainforests)
-output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'TD', 
+output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
                               datatype = 'abundance', base = "size", nboot = 10)
 output_TDs_abun
 
@@ -123,9 +131,24 @@ output_TDs_abun
 
 
 \donttest{
+## (R/E Analysis) Taxonomic diversity for abundance data at user-specified levels
+# See Example 2 in the iNEXT.beta3D vignette for details.
+
+data(Brazil_rainforests)
+output_TDc_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+                                    datatype = 'abundance', base = "coverage",
+                                    level = 0.85, nboot = 10)
+do.call(rbind, lapply(output_TDc_abun_level, function(x) x$beta))
+
+output_TDs_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
+                                    datatype = 'abundance', base = "size",
+                                    level = c(300, 500), nboot = 10)
+do.call(rbind, lapply(output_TDs_abun_level, function(x) x$gamma))
+
+
 ## (R/E Analysis) Taxonomic diversity for incidence data
 # Coverage-based standardized TD estimates and related statistics (all assemblages as a whole)
-# See Example 2 in the iNEXT.beta3D vignette for details and graphical output.
+# See Example 3 in the iNEXT.beta3D vignette for details and graphical output.
 
 data(Second_growth_forests)
 output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -146,7 +169,7 @@ output_TDs_inci
 
 
 # Coverage-based standardized TD estimates and related statistics for every pair of assemblages
-# See Example 3 in the iNEXT.beta3D vignette for details and graphical output.
+# See Example 4 in the iNEXT.beta3D vignette for details and graphical output.
 
 data(Second_growth_forests)
 output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -164,16 +187,31 @@ output_TDs_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD
 output_TDs_inci_pair
 
 
+## (R/E Analysis) Taxonomic diversity for incidence raw data at user-specified levels
+# See Example 5 in the iNEXT.beta3D vignette for details.
+
+data(Second_growth_forests)
+output_TDc_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+                                    datatype = 'incidence_raw', base = "coverage",
+                                    level = c(0.90, 0.95), nboot = 10)
+do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+
+output_TDs_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
+                                    datatype = 'incidence_raw', base = "size",
+                                    level = c(100, 200), nboot = 10)
+do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
+
+
 }
 
 \dontrun{
 ## (R/E Analysis) Phylogenetic diversity for abundance data
 # Coverage-based standardized PD estimates and related statistics 
-# See Example 4 in the iNEXT.beta3D vignette for details and graphical output.
+# See Example 6 in the iNEXT.beta3D vignette for details and graphical output.
 
 data(Brazil_rainforests)
 data(Brazil_tree)
-output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
                               datatype = 'abundance', base = "coverage", nboot = 10, 
                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 output_PDc_abun
@@ -185,7 +223,7 @@ output_PDc_abun
 
 data(Brazil_rainforests)
 data(Brazil_tree)
-output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'PD', 
+output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD', 
                               datatype = 'abundance', base = "size", nboot = 10, 
                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 output_PDs_abun
@@ -196,11 +234,11 @@ output_PDs_abun
 ## (R/E Analysis) Functional diversity for abundance data when all thresholds from 0 to 1 
 ## are considered
 # Coverage-based standardized FD estimates and related statistics 
-# See Example 5 in the iNEXT.beta3D vignette for details and graphical output.
+# See Example 7 in the iNEXT.beta3D vignette for details and graphical output.
 
 data(Brazil_rainforests)
 data(Brazil_distM)
-output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+output_FDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
                               datatype = 'abundance', base = "coverage", nboot = 10, 
                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 output_FDc_abun
@@ -211,7 +249,7 @@ output_FDc_abun
 # Size-based standardized FD estimates and related statistics
 data(Brazil_rainforests)
 data(Brazil_distM)
-output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests[1:2], diversity = 'FD', 
+output_FDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'FD', 
                               datatype = 'abundance', base = "size", nboot = 10, 
                               FDdistM = Brazil_distM, FDtype = 'AUC', FDcut_number = 30)
 output_FDs_abun

@@ -8,6 +8,32 @@
 
 
 \description{
+
+  Two new features have been added:
+
+  \strong{(1) Expanded options for phylogenetic diversity measures:}
+  Users can now choose between mean phylogenetic diversity (meanPD)
+  evaluated at a specified reference time and an overall measure
+  (AUC, Area Under the Curve) that integrates and averages the meanPD
+  profile over all plausible reference times, ranging from 0 to the root
+  age of the phylogenetic tree. The AUC measure is now set as the default,
+  although its computation is more time-consuming.
+
+  The root age is a typical choice of reference time for the meanPD
+  measure. When the root age is large, meanPD may yield relatively low
+  values. This is \emph{not} a mathematical flaw; rather, it correctly
+  reflects the fact that the effective number of lineages with long
+  lineage length is necessarily low.
+
+  \strong{(2) Output for every pair of assemblages}:
+  When a dataset contains N assemblages (N > 2), the previous version
+  provided, for each of the three dimensions of biodiversity (TD, PD,
+  and FD), estimates of gamma, alpha, and beta diversity, along with
+  the associated dissimilarity among, for all N assemblages considered
+  jointly. In this updated version, users can optionally obtain the
+  corresponding diversity and dissimilarity estimates for every possible
+  pair of assemblages.
+  
   This package \code{iNEXT.beta3D} (iNterpolation and EXTrapolation with beta diversity for three dimensions of biodiversity)
   is a sequel to \code{iNEXT}. The three dimensions (3D) of biodiversity include taxonomic diversity (TD),
   phylogenetic diversity (PD), and functional diversity (FD). An online version, "iNEXT.beta3D Online"
@@ -15,7 +41,7 @@
 
   A unified framework based on Hill numbers (for TD) and their generalizations, Hill-Chao
   numbers (for PD and FD), is adopted in this package. TD quantifies the effective number of
-  species, meanPD (PD divided by reference time) quantifies the effective number of lineages,
+  species, PD quantifies the effective total branch length, meanPD (PD divided by reference time) quantifies the effective number of lineages,
   and FD quantifies the effective number of virtual functional groups (or functional
   "species"). Thus, TD, meanPD, and FD are all expressed in comparable units of
   species/lineage equivalents, allowing meaningful comparisons across the three
