@@ -18,14 +18,14 @@ DataInfobeta3D(
 )
 }
 \arguments{
-\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each matrix/data. representing one dataset.\cr
-For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset.}
+\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices, with each matrix representing one dataset.\cr
+For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices, with each matrix representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset.}
 
 \item{diversity}{Selection of the diversity type: \code{diversity = "TD"} for taxonomic diversity, \code{diversity = "PD"} for phylogenetic diversity, and \code{diversity = "FD"} for functional diversity.}
 
 \item{datatype}{Type of input data: individual-based abundance data (\code{datatype = "abundance"}) or sampling-unit-based incidence data (\code{datatype = "incidence_raw"}). For incidence raw data, each species-by-sampling-unit matrix contains only 0 (non-detection) or 1 (detection).}
 
-\item{PDtype}{Argument only for \code{diversity = "PD"}. Specifies the phylogenetic diversity measure: \code{PDtype = "meanPD"} for the effective number of equally divergent lineages at a specified reference time, or \code{PDtype = "AUC"} for an overall measure obtained by integrating and averaging mean phylogenetic diversity over all reference times from zero to the root age of the phylogenetic tree. Default is \code{PDtype = "AUC"}.}
+\item{PDtype}{Argument only for \code{diversity = "PD"}. Specifies the phylogenetic diversity measure: \code{PDtype = "meanPD"} for the effective number of equally divergent lineages at a specified reference time, or \code{PDtype = "AUC"} for an overall measure obtained by integrating and averaging mean phylogenetic diversity profile over all reference times from zero to the root age of the phylogenetic tree. Default is \code{PDtype = "AUC"}.}
 
 \item{PDtree}{Required when \code{diversity = "PD"}. A phylogenetic tree (an R \code{phylo} object) spanning all observed species across the input datasets. The tree can be imported from a file in Newick format.}
 
@@ -82,16 +82,8 @@ info_TD_inci_pair
 
 \donttest{
 
-## (Data Information) Mean phylogenetic diversity for abundance data 
-# See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
-data(Brazil_rainforests)
-data(Brazil_tree)
-info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
-                                  datatype = 'abundance', PDtype = 'meanPD', PDtree = Brazil_tree,
-                                  PDreftime = NULL)
-info_meanPD_abun
 
-## (Data Information) Phylogenetic diversity (AUC) for abundance data 
+## (Data Information) Phylogenetic diversity for abundance data using the AUC measure
 # See Example 6 in the iNEXT.beta3D vignette for the corresponding analysis.
 data(Brazil_rainforests)
 data(Brazil_tree)
@@ -100,8 +92,32 @@ info_PDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD',
                                   PDtree = Brazil_tree)
 info_PDAUC_abun 
 
-## (Data Information) Functional diversity for abundance data under a specified threshold level
+
+## (Data Information) Mean phylogenetic diversity for abundance data
+## at a specified reference time; the default reference time is the
+## root age of the phylogenetic tree.
+
+data(Brazil_rainforests)
+data(Brazil_tree)
+info_meanPD_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'PD', 
+                                  datatype = 'abundance', PDtype = 'meanPD', PDtree = Brazil_tree,
+                                  PDreftime = NULL)
+info_meanPD_abun
+
+
+
+## (Data Information) Functional diversity for abundance data using the AUC measure
 # See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
+data(Brazil_rainforests)
+data(Brazil_distM)
+info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
+                                 datatype = 'abundance', FDdistM = Brazil_distM, FDtype = 'AUC')
+info_FDAUC_abun
+
+
+## (Data Information) Functional diversity for abundance data
+## at a specified threshold tau value; the default tau value is dmean.
+
 data(Brazil_rainforests)
 data(Brazil_distM)
 info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
@@ -109,13 +125,8 @@ info_FDtau_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD',
                                  FDtype = 'tau_value', FDtau = NULL)
 info_FDtau_abun
 
-## (Data Information) Functional diversity for abundance data when all threshold levels
-# See Example 7 in the iNEXT.beta3D vignette for the corresponding analysis.
-data(Brazil_rainforests)
-data(Brazil_distM)
-info_FDAUC_abun = DataInfobeta3D(data = Brazil_rainforests, diversity = 'FD', 
-                                 datatype = 'abundance', FDdistM = Brazil_distM, FDtype = 'AUC')
-info_FDAUC_abun
+
+
 }
 
 }

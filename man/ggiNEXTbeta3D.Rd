@@ -23,9 +23,9 @@ When the input was generated with \code{by_pair = TRUE}, the function returns a 
 To plot complete rarefaction and extrapolation curves, first run \code{iNEXTbeta3D()} using the default \code{level = NULL}. Examples 2 and 5 in the vignette demonstrate numerical estimates at user-specified levels; use the corresponding default analyses in Examples 1 and 3 for full sampling curves.
 }
 \examples{
-\donttest{
+
 ## (Graphic Display) Taxonomic diversity for abundance data
-# Coverage-based rarefaction and extrapolation sampling curves 
+# Coverage-based rarefaction and extrapolation sampling curves
 # See Example 1 in the iNEXT.beta3D vignette for details.
 
 data(Brazil_rainforests)
@@ -34,7 +34,7 @@ output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
 
 ggiNEXTbeta3D(output_TDc_abun, type = 'B')
 ggiNEXTbeta3D(output_TDc_abun, type = 'D')
-}
+
 
 # Size-based rarefaction and extrapolation sampling curves 
 
@@ -44,10 +44,14 @@ output_TDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
 
 ggiNEXTbeta3D(output_TDs_abun)
 
+
+
+
 \dontrun{
 ## (Graphic Display) Taxonomic diversity for incidence data
 # Coverage-based rarefaction and extrapolation sampling curves 
 # See Example 3 in the iNEXT.beta3D vignette for details.
+
 
 data(Second_growth_forests)
 output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
@@ -70,6 +74,7 @@ ggiNEXTbeta3D(output_TDs_inci)
 # Coverage-based rarefaction and extrapolation sampling curves for every pair of assemblages
 # See Example 4 in the iNEXT.beta3D vignette for details.
 
+
 output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
                                    datatype = 'incidence_raw', base = "coverage",
                                    nboot = 10, by_pair = TRUE)
@@ -81,7 +86,7 @@ plot_TDc_inci_pair[["JE_2005_2011_2017"]]
 
 
 
-## (Graphic Display) Phylogenetic diversity for abundance data
+## (Graphic Display) Phylogenetic diversity for abundance data using the AUC measure
 # Coverage-based rarefaction and extrapolation sampling curves 
 # See Example 6 in the iNEXT.beta3D vignette for details.
 
@@ -106,8 +111,7 @@ output_PDs_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD',
 ggiNEXTbeta3D(output_PDs_abun)
 
 
-## (Graphic Display) Functional diversity for abundance data when all threshold levels 
-## from 0 to 1 are considered
+## (Graphic Display) Functional diversity for abundance data using the AUC measure
 # Coverage-based rarefaction and extrapolation sampling curves 
 # See Example 7 in the iNEXT.beta3D vignette for details.
 

@@ -9,30 +9,40 @@
 
 \description{
 
-  Two new features have been added:
+  Two new features have been added to the main function \code{iNEXTbeta3D()}:
 
-  \strong{(1) Expanded options for phylogenetic diversity measures:}
-  Users can now choose between mean phylogenetic diversity (meanPD)
-  evaluated at a specified reference time and an overall measure
-  (AUC, Area Under the Curve) that integrates and averages the meanPD
-  profile over all plausible reference times, ranging from 0 to the root
-  age of the phylogenetic tree. The AUC measure is now set as the default,
-  although its computation is more time-consuming.
+  \strong{(1) Expanded options for phylogenetic diversity measures} (\code{PDtype})
 
-  The root age is a typical choice of reference time for the meanPD
-  measure. When the root age is large, meanPD may yield relatively low
-  values. This is \emph{not} a mathematical flaw; rather, it correctly
-  reflects the fact that the effective number of lineages with long
-  lineage length is necessarily low.
+  Users can now choose between two phylogenetic diversity measures:
 
-  \strong{(2) Output for every pair of assemblages}:
-  When a dataset contains N assemblages (N > 2), the previous version
-  provided, for each of the three dimensions of biodiversity (TD, PD,
-  and FD), estimates of gamma, alpha, and beta diversity, along with
-  the associated dissimilarity among, for all N assemblages considered
-  jointly. In this updated version, users can optionally obtain the
-  corresponding diversity and dissimilarity estimates for every possible
-  pair of assemblages.
+  \itemize{
+    \item \code{PDtype = "meanPD"}: Mean phylogenetic diversity evaluated
+    at a specified reference time.
+
+    \item \code{PDtype = "AUC"}: Area Under the Curve, which integrates
+    and averages the meanPD profile over all plausible reference times,
+    ranging from 0 to the root age of the phylogenetic tree.
+  }
+
+  The default is \code{PDtype = "AUC"}. Note that AUC integration is
+  computationally intensive and may require substantially longer
+  computation time.
+
+  \strong{(2) Pairwise diversity and dissimilarity analyses} (\code{by_pair})
+
+  A new argument, \code{by_pair}, has been introduced to enable pairwise
+  analyses. When a dataset contains N assemblages (N > 2), the previous
+  version provided estimates of gamma, alpha, and beta diversity, along
+  with the associated dissimilarity measures, for all N assemblages
+  considered jointly, for each of the three dimensions of biodiversity
+  (TD, PD, and FD).
+
+  In the updated version, users can additionally obtain the corresponding
+  diversity and dissimilarity estimates for every possible pair of
+  assemblages by specifying \code{by_pair = TRUE}. The default is
+  \code{by_pair = FALSE}, which retains the original functionality.
+
+  ********************************************************************************
   
   This package \code{iNEXT.beta3D} (iNterpolation and EXTrapolation with beta diversity for three dimensions of biodiversity)
   is a sequel to \code{iNEXT}. The three dimensions (3D) of biodiversity include taxonomic diversity (TD),

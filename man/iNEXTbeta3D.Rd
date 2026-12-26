@@ -25,8 +25,8 @@ iNEXTbeta3D(
 )
 }
 \arguments{
-\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix/data.frame, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices/data.frames, with each element representing one dataset.\cr
-For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices/data.frames, with each element representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each outer-list element representing one dataset.}
+\item{data}{For \code{datatype = "abundance"}, data for a single dataset can be provided as a species-by-assemblage abundance matrix, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a list of such matrices, with each matrix representing one dataset.\cr
+For \code{datatype = "incidence_raw"}, data for a single dataset should be provided as a list of species-by-sampling-unit incidence matrices, with each matrix representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset.}
 
 \item{diversity}{Selection of the diversity type: \code{diversity = "TD"} for taxonomic diversity, \code{diversity = "PD"} for phylogenetic diversity, and \code{diversity = "FD"} for functional diversity.}
 
@@ -49,7 +49,7 @@ When \code{base = "size"}, the function computes standardized 3D gamma and alpha
 
 \item{PDreftime}{Argument only for \code{diversity = "PD"} and \code{PDtype = "meanPD"}. A numerical value specifying a fixed reference time for phylogenetic diversity. Default is \code{PDreftime = NULL}, in which case the root age of the phylogenetic tree spanning the pooled observed species is used.}
 
-\item{PDtype}{Argument only for \code{diversity = "PD"}. Specifies the phylogenetic diversity measure: \code{PDtype = "meanPD"} for the effective number of equally divergent lineages at a specified reference time, or \code{PDtype = "AUC"} for an overall measure obtained by integrating and averaging mean phylogenetic diversity over all reference times from zero to the root age of the phylogenetic tree. Default is \code{PDtype = "AUC"}.}
+\item{PDtype}{Argument only for \code{diversity = "PD"}. Specifies the phylogenetic diversity measure: \code{PDtype = "meanPD"} for the effective number of equally divergent lineages at a specified reference time, or \code{PDtype = "AUC"} for an overall measure obtained by integrating and averaging mean phylogenetic diversity profile over all reference times from zero to the root age of the phylogenetic tree. Default is \code{PDtype = "AUC"}.}
 
 \item{PDcut_number}{Argument only for \code{diversity = "PD"} and \code{PDtype = "AUC"}. An integer specifying the number of equally spaced integration points used to compute the AUC over the interval from zero to the root age of the phylogenetic tree. Default is \code{PDcut_number = 30}, and the minimum is 3.}
 
@@ -100,10 +100,38 @@ Estimates can be obtained at default or user-specified sample sizes or coverage 
 }
 \section{New features in version 1.1.0}{
 
-\enumerate{
-  \item \strong{Phylogenetic diversity:} Users can select \code{PDtype = "meanPD"} at a fixed reference time (the root age by default), or \code{PDtype = "AUC"}, which integrates and averages meanPD across reference times from zero to the root age. A large reference time may yield low meanPD values, correctly reflecting the small effective number of lineages of that length. AUC reduces dependence on a single reference time and is now the default.
-  \item \strong{Pairwise diversity and dissimilarity:} For TD, PD, and FD, users may now obtain gamma, alpha, and beta diversity and dissimilarity for every pair of assemblages using \code{by_pair = TRUE}. The default, \code{by_pair = FALSE}, retains the analysis of all assemblages within each dataset as a whole.
+Two new features have been added to the main function \code{iNEXTbeta3D()}:
+
+\strong{(1) Expanded options for phylogenetic diversity measures} (\code{PDtype})
+
+Users can now choose between two phylogenetic diversity measures:
+
+\itemize{
+  \item \code{PDtype = "meanPD"}: Mean phylogenetic diversity evaluated
+  at a specified reference time.
+
+  \item \code{PDtype = "AUC"}: Area Under the Curve, which integrates
+  and averages the meanPD profile over all plausible reference times,
+  ranging from 0 to the root age of the phylogenetic tree.
 }
+
+The default is \code{PDtype = "AUC"}. Note that AUC integration is
+computationally intensive and may require substantially longer
+computation time.
+
+\strong{(2) Pairwise diversity and dissimilarity analyses} (\code{by_pair})
+
+A new argument, \code{by_pair}, has been introduced to enable pairwise
+analyses. When a dataset contains N assemblages (N > 2), the previous
+version provided estimates of gamma, alpha, and beta diversity, along
+with the associated dissimilarity measures, for all N assemblages
+considered jointly, for each of the three dimensions of biodiversity
+(TD, PD, and FD).
+
+In the updated version, users can additionally obtain the corresponding
+diversity and dissimilarity estimates for every possible pair of
+assemblages by specifying \code{by_pair = TRUE}. The default is
+\code{by_pair = FALSE}, which retains the original functionality.
 }
 
 \examples{
@@ -131,7 +159,7 @@ output_TDs_abun
 
 
 \donttest{
-## (R/E Analysis) Taxonomic diversity for abundance data at user-specified levels
+## (R/E Analysis) Taxonomic diversity for abundance data at user-specified sample sizes or coverage values 
 # See Example 2 in the iNEXT.beta3D vignette for details.
 
 data(Brazil_rainforests)
@@ -154,8 +182,6 @@ data(Second_growth_forests)
 output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD', 
                               datatype = 'incidence_raw', base = "coverage", nboot = 10)
 output_TDc_inci
-
-
 
 
 # Size-based standardized TD estimates and related statistics (all assemblages as a whole)
@@ -187,7 +213,9 @@ output_TDs_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD
 output_TDs_inci_pair
 
 
-## (R/E Analysis) Taxonomic diversity for incidence raw data at user-specified levels
+
+
+## (R/E Analysis) Taxonomic diversity for incidence raw data at user-specified sample sizes or coverage values 
 # See Example 5 in the iNEXT.beta3D vignette for details.
 
 data(Second_growth_forests)
@@ -195,6 +223,7 @@ output_TDc_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'T
                                     datatype = 'incidence_raw', base = "coverage",
                                     level = c(0.90, 0.95), nboot = 10)
 do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+
 
 output_TDs_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
                                     datatype = 'incidence_raw', base = "size",
@@ -205,7 +234,9 @@ do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
 }
 
 \dontrun{
-## (R/E Analysis) Phylogenetic diversity for abundance data
+
+
+## (R/E Analysis) Phylogenetic diversity for abundance data using the AUC measure
 # Coverage-based standardized PD estimates and related statistics 
 # See Example 6 in the iNEXT.beta3D vignette for details and graphical output.
 
@@ -215,9 +246,6 @@ output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD',
                               datatype = 'abundance', base = "coverage", nboot = 10, 
                               PDtree = Brazil_tree, PDtype = 'AUC', PDcut_number = 30) 
 output_PDc_abun
-
-
-
 
 # Size-based standardized PD estimates and related statistics 
 
@@ -231,8 +259,7 @@ output_PDs_abun
 
 
 
-## (R/E Analysis) Functional diversity for abundance data when all thresholds from 0 to 1 
-## are considered
+## (R/E Analysis) Functional diversity for abundance data using the AUC measure
 # Coverage-based standardized FD estimates and related statistics 
 # See Example 7 in the iNEXT.beta3D vignette for details and graphical output.
 

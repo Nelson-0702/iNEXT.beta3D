@@ -2,7 +2,8 @@
 \alias{Second_growth_forests}
 \docType{data}
 \title{
-  Second-growth forest data (\code{datatype = "incidence_raw"} for taxonomic diversity)
+  Second-growth forest data \cr
+  (\code{datatype = "incidence_raw"} for taxonomic diversity)
 }
 \description{
   This dataset contains tree species incidence data collected from two

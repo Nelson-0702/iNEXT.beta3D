@@ -24,13 +24,24 @@ library(iNEXT.beta3D)
 
 
 
-Two new features have been added:
+Two new features have been added to the main function `iNEXTbeta3D()`:
 
-**(1) Expanded options for phylogenetic diversity measures:** Users can now choose between mean phylogenetic diversity (meanPD) evaluated at a specified reference time and an overall measure (AUC, Area Under the Curve) that integrates and averages the meanPD profile over all plausible reference times, ranging from 0 to the root age of the phylogenetic tree. The AUC measure is now set as the default, although its computation is more time-consuming.
+**(1) Expanded options for phylogenetic diversity measures** (`PDtype`)
 
-The root age is a typical choice of reference time for the meanPD measure. When the root age is large, meanPD may yield relatively low values. This is *not* a mathematical flaw; rather, it correctly reflects the fact that the effective number of lineages with long lineage length is necessarily low.
+Users can now choose between two phylogenetic diversity measures:
 
-**(2) Output for every pair of assemblages**: When a dataset contains N assemblages (N > 2), the previous version provided, for each of the three dimensions of biodiversity (TD, PD, and FD), estimates of gamma, alpha, and beta diversity, along with the associated dissimilarity among, for all N assemblages considered jointly. In this updated version, users can optionally obtain the corresponding diversity and dissimilarity estimates for every possible pair of assemblages.
+- `PDtype = "meanPD"`: Mean phylogenetic diversity evaluated at a specified reference time.
+- `PDtype = "AUC"`: Area Under the Curve, which integrates and averages the meanPD profile over all plausible reference times, ranging from 0 to the root age of the phylogenetic tree.
+
+The default is `PDtype = "AUC"`. Note that AUC integration is computationally intensive and may require substantially longer computation time.
+
+**(2) Pairwise diversity and dissimilarity analyses** (`by_pair`)
+
+A new argument, `by_pair`, has been introduced to enable pairwise analyses. When a dataset contains N assemblages (N > 2), the previous version provided estimates of gamma, alpha, and beta diversity, along with the associated dissimilarity measures, for all N assemblages considered jointly, for each of the three dimensions of biodiversity (TD, PD, and FD).
+
+In the updated version, users can additionally obtain the corresponding diversity and dissimilarity estimates for every possible pair of assemblages by specifying `by_pair = TRUE`. The default is `by_pair = FALSE`, which retains the original functionality.
+
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*
 
 
 The package `iNEXT.beta3D` (iNterpolation and EXTrapolation with beta diversity for three dimensions of biodiversity) is a sequel to `iNEXT`. The three dimensions (3D) of biodiversity include <font color=#FF6781>taxonomic diversity (TD)</font>, <font color=#FF6781>phylogenetic diversity (PD)</font> and <font color=#FF6781>functional diversity (FD)</font>. This document provides an introduction demonstrating how to run `iNEXT.beta3D`. An online version [iNEXT.beta3D Online](https://chao.shinyapps.io/iNEXTbeta3D/) is also available for users without an R background.
@@ -99,11 +110,11 @@ To assess taxonomic, phylogenetic, and functional beta diversity among assemblag
 
 
 1. Individual-based abundance data (`datatype = "abundance"`):
-The input data for a single dataset with N assemblages should be arranged as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Species names (or unique identification codes) should be used as row names, and assemblage names as column names. Users can input multiple datasets collected from different localities, regions, plots, time periods, or other sampling contexts. The input for multiple datasets is a list of matrices/data.frames, with each matrix/data.frame representing one dataset. Different datasets may contain different numbers of assemblages. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
+The input data for a single dataset with N assemblages should be arranged as a species-by-assemblage abundance <code>matrix</code>, with species in rows and assemblages in columns. Species names (or unique identification codes) should be used as row names, and assemblage names as column names. Users can input multiple datasets collected from different localities, regions, plots, time periods, or other sampling contexts. The input for multiple datasets is a list of matrices, with each matrix representing one dataset. Different datasets may contain different numbers of assemblages. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
 
 
 2. Sampling-unit-based incidence raw data (`datatype = "incidence_raw"`):
-For a dataset with N assemblages, the input data consist of a list of N matrices/data.frames, with each matrix representing a species-by-sampling-unit incidence matrix for one assemblage. Species are arranged in rows and sampling units in columns. Each entry must be either 0 (non-detection) or 1 (detection). Users can input multiple datasets, with each dataset represented by a list of species-by-sampling-unit incidence matrices/data.frames. The number of sampling units may vary among datasets. However, within each dataset, all assemblages must have the same number of sampling units. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics, based on incidence frequency counts obtained from the sampling units. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
+For a dataset with N assemblages, the input data consist of a list of N matrices, with each matrix representing a species-by-sampling-unit incidence matrix for one assemblage. Species are arranged in rows and sampling units in columns. Each entry must be either 0 (non-detection) or 1 (detection). Users can input multiple datasets, with each dataset represented by a list of species-by-sampling-unit incidence matrices. The number of sampling units may vary among datasets. However, within each dataset, all assemblages must have the same number of sampling units. For each dataset, `iNEXTbeta3D()` computes gamma, alpha, and beta diversity, as well as dissimilarity among all N assemblages and other relevant statistics, based on incidence frequency counts obtained from the sampling units. Users can also set `by_pair = TRUE` to obtain the corresponding results for every pair of assemblages.
 
 
 #### Species abundance data format
@@ -228,9 +239,9 @@ table td code {
 <td align="center"><code>data</code></td>
 <td align="left">
 
-For <code>datatype = "abundance"</code>, data for a single dataset can be provided as a species-by-assemblage abundance <code>matrix/data.frame</code>, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a <code>list</code> of such <code>matrices/data.frames</code>, with each matrix/data.frame representing one dataset.
+For <code>datatype = "abundance"</code>, data for a single dataset can be provided as a species-by-assemblage abundance <code>matrix</code>, with species in rows and assemblages in columns. Data for multiple datasets should be provided as a <code>list</code> of such <code>matrices</code>, with each matrix representing one dataset.
 
-For <code>datatype = "incidence_raw"</code>, data for a single dataset should be provided as a <code>list</code> of species-by-sampling-unit incidence <code>matrices/data.frames</code>, with each matrix/data.frame representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each inner list representing one dataset. </td></tr>
+For <code>datatype = "incidence_raw"</code>, data for a single dataset should be provided as a <code>list</code> of species-by-sampling-unit incidence <code>matrices</code>, with each matrix representing one assemblage. Data for multiple datasets should be provided as a list of such lists, with each list in the outer list representing one dataset. </td></tr>
 
 
 <tr class="even">
@@ -251,7 +262,7 @@ For <code>datatype = "incidence_raw"</code>, data for a single dataset should be
 
 <tr class="odd">
 <td align="center"><code>base</code></td>
-<td align="left">Standardization base: coverage-based rarefaction and extrapolation for gamma, alpha, beta diversity, as well as four classes of dissimilarity indices (<code>base = "coverage"</code>), or size-based rarefaction and extrapolation for gamma and alpha diversity (<code>base = "size"</code>). Default is <code>base = "coverage"</code>.</td></tr>
+<td align="left">Standardization base: coverage-based rarefaction and extrapolation for gamma, alpha, and beta diversity, as well as four classes of dissimilarity indices (<code>base = "coverage"</code>), or size-based rarefaction and extrapolation for gamma and alpha diversity (<code>base = "size"</code>). Default is <code>base = "coverage"</code>.</td></tr>
 
 
 
@@ -292,7 +303,7 @@ A non-negative integer specifying the number of bootstrap replications used to a
 
 <tr class="odd">
 <td align="center"><code>PDtype</code></td>
-<td align="left">(argument only for <code>diversity = "PD"</code>), specifies the phylogenetic diversity measure: <code>PDtype = "meanPD"</code> for the effective number of equally divergent lineages at a specified reference time, or <code>PDtype = "AUC"</code> for an overall measure obtained by integrating and averaging mean phylogenetic diversity over all reference times from zero to the root age of the phylogenetic tree. Default is <code>PDtype = "AUC"</code>.</td></tr>
+<td align="left">(argument only for <code>diversity = "PD"</code>), specifies the phylogenetic diversity measure: <code>PDtype = "meanPD"</code> for the effective number of equally divergent lineages at a specified reference time, or <code>PDtype = "AUC"</code> for an overall measure obtained by integrating and averaging mean phylogenetic diversity profile over all reference times from zero to the root age of the phylogenetic tree. Default is <code>PDtype = "AUC"</code>.</td></tr>
 
 
 <tr class="even">
