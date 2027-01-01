@@ -2,9 +2,8 @@
 title: "An Introduction to iNEXT.beta3D via Examples"
 author: "Anne Chao, Yu-Ti Lee, Keng-Lei Lin, and Po-Yen Chuang"
 date: "Version 1.1.0 (December 2026)"
-output:
-  rmarkdown::html_vignette:
-    vignette: >
+output: rmarkdown::html_vignette
+vignette: >
       %\VignetteIndexEntry{An Introduction to iNEXT.beta3D via Examples}
       %\VignetteEngine{knitr::rmarkdown}
       %\VignetteEncoding{UTF-8}
@@ -12,16 +11,76 @@ output:
 
 ```{r setup, include = FALSE}
 
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", 
-                      fig.retina = 2,
-                      fig.align = 'center',
-                      fig.width = 7, fig.height = 5,
-                      warning = FALSE, message = FALSE)
-options("width" = 200, digits = 3)
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.retina = 2,
+  fig.align = "center",
+  fig.width = 7,
+  fig.height = 5,
+  out.width = "95%",
+  warning = FALSE,
+  message = FALSE
+)
+
+options(width = 100, digits = 3)
+
 library(iNEXT.beta3D)
 
 ```
 
+<style>
+
+img {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+@media print {
+
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  img {
+    max-width: 100% !important;
+    max-height: 235mm !important;
+    width: auto !important;
+    height: auto !important;
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    max-width: 100% !important;
+  }
+
+  table td code {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  a[href]:after {
+    content: none !important;
+  }
+
+  a {
+    color: #337ab7 !important;
+    text-decoration: underline;
+  }
+
+}
+
+</style>
 
 
 Two new features have been added to the main function `iNEXTbeta3D()`:
@@ -432,25 +491,23 @@ The output contains seven data frames: `gamma`, `alpha`, `beta`, `1-C`, `1-U`, `
 
 By default, for coverage-based standardization, the function initially considers standardized coverage levels ranging from 0.5 to 1 in increments of 0.025. For q = 0, estimates corresponding to sample sizes greater than twice the reference sample size are excluded. Thus, the extrapolation limits correspond to SC(2n, gamma) for gamma diversity and SC(2n, alpha) for alpha and beta diversity, as well as dissimilarity measures. For q = 1 and 2, estimates can be extended to complete coverage (SC = 1) when supported by the data. In addition, the following four coverage values are included in the initial set of coverage levels: `SC(n, alpha)`, `SC(2n, alpha)`, `SC(n, gamma)`, and `SC(2n, gamma)`. The corresponding results are retained when they fall within the applicable estimation range. Here, `SC(n, alpha)` denotes the estimated coverage for the alpha reference sample size n, whereas `SC(2n, alpha)` denotes the estimated coverage for an extrapolated alpha sample of size 2n in the joint assemblage. These values are reported as `SC(n)` and `SC(2n)` for `"Joint assemblage (for alpha)"` in the `Assemblage` column of the output from `DataInfobeta3D()`. Similarly, `SC(n, gamma)` and `SC(2n, gamma)` denote the corresponding coverage values for the gamma reference sample and its extrapolated sample of size 2n in the pooled assemblage. These values are reported as `SC(n)` and `SC(2n)` for `"Pooled assemblage (for gamma)"` in the output from `DataInfobeta3D()`. For beta diversity and dissimilarity measures, the observed sample coverage and extrapolation limit are defined as those for alpha diversity. For incidence data, the corresponding coverage values are denoted by `SC(T, alpha)`, `SC(2T, alpha)`, `SC(T, gamma)`, and `SC(2T, gamma)`, respectively.
 
-Because the default standardized coverage range starts at 0.5, the default setting (`level = NULL`) is not applicable when the observed sample coverage of either the alpha or gamma reference sample is below 50%. In such cases, users should specify appropriate coverage values through the `level` argument. Extrapolation beyond twice the reference sample size for q = 0 is not recommended because the resulting estimates may be subject to increased bias. Below, we show the output for taxonomic beta diversity between the "Edge" and "Interior" habitats in the "Marim" fragment.
+Because the default standardized coverage range starts at 0.5, the default setting (`level = NULL`) is not applicable when the observed sample coverage of either the alpha or gamma reference sample is below 50%. In such cases, users should specify appropriate coverage values through the `level` argument. Extrapolation beyond twice the reference sample size for q = 0 is not recommended because the resulting estimates may be subject to increased bias. Below, we show the coverage-based standardized taxonomic beta diversity estimates for q = 0, 1, and 2 between the Edge and Interior habitats in the Marim fragment, together with their standard errors and 95% confidence intervals.
 
 
 
 ```{r echo=FALSE}
 
-output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD', 
+output_TDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
                               datatype = 'abundance', base = "coverage", nboot = 10)
 
 tmp = output_TDc_abun$Marim$beta
 
-num_cols <- c("SC", "Beta", "s.e.", "LCL", "UCL")
-tmp[, num_cols] <- round(tmp[, num_cols], 3)
+tmp = tmp[, c("Dataset", "Order.q", "SC", "Beta",
+              "Method", "s.e.", "LCL", "UCL")]
 
-tmp = tmp[, -ncol(tmp)]
-tmp
+knitr::kable(tmp, digits = 3, row.names = FALSE)
 
 ```
-
 
 
 Run the following code to plot the two types of rarefaction and extrapolation (R/E) sampling curves:
@@ -491,31 +548,61 @@ ggiNEXTbeta3D(output_TDs_abun)
 
 In addition to the default levels, the `level` argument allows users to obtain standardized estimates at selected sample coverage values or sample sizes. For q = 0, we recommend that sample sizes do not exceed twice the reference sample size. Correspondingly, coverage values should not exceed SC(2n, gamma) for gamma diversity or SC(2n, alpha) for alpha and beta diversity and the four dissimilarity measures. These reference coverage values can be obtained from `DataInfobeta3D()`. For q = 1 and 2, estimates may extend to complete coverage when supported by the data.
 
-The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at 85% sample coverage. Only the beta diversity results for the two datasets are displayed.
+The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at a user-specified sample coverage value of 85%. Only the beta diversity estimates for q = 0, 1, and 2 in the two datasets are displayed.
 
 ```{r}
+
 data(Brazil_rainforests)
 
 output_TDc_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
                                     datatype = 'abundance', base = "coverage",
                                     level = 0.85, nboot = 10)
-do.call(rbind, lapply(output_TDc_abun_level, function(x) x$beta))
+
 ```
 
-Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at 300 and 500 individuals. Only the gamma diversity results for the two datasets are displayed.
+```{r echo=FALSE}
+
+tmp = do.call(rbind, lapply(output_TDc_abun_level, function(x) x$beta))
+
+tmp = tmp[order(tmp$Order.q, tmp$Dataset, tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "SC", "Beta",
+              "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
+
+Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at two user-specified sample sizes (300 and 500 individuals). Only the gamma diversity estimates for q = 0, 1, and 2 in the two datasets are displayed.
 
 ```{r}
+
 output_TDs_abun_level = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'TD',
                                     datatype = 'abundance', base = "size",
                                     level = c(300, 500), nboot = 10)
-do.call(rbind, lapply(output_TDs_abun_level, function(x) x$gamma))
+
 ```
+
+```{r echo=FALSE}
+
+tmp = do.call(rbind, lapply(output_TDs_abun_level, function(x) x$gamma))
+
+tmp = tmp[order(tmp$Order.q, tmp$Dataset, tmp$Size), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "Size", "SC", "Gamma",
+              "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
 
 To obtain complete R/E sampling curves, use the default setting (`level = NULL`) in `iNEXTbeta3D()` and then plot the results using `ggiNEXTbeta3D()`, as illustrated in Example 1.
 
 ### EXAMPLE 3: Incidence raw data with default sample sizes or coverage values (all assemblages as a whole)
 
-We use the `Second_growth_forests` incidence raw data to compute coverage-based standardized taxonomic gamma, alpha, and beta diversity, as well as four dissimilarity indices, by setting `base = "coverage"`. Size-based standardized taxonomic gamma and alpha diversity can also be computed by setting `base = "size"`. Run the following code to perform coverage-based analysis of the incidence raw data. The resulting output is similar in structure to that for abundance data and is therefore omitted.
+We use the `Second_growth_forests` incidence raw data to compute coverage-based standardized taxonomic gamma, alpha, and beta diversity, as well as four dissimilarity indices, by setting `base = "coverage"`. Size-based standardized taxonomic gamma and alpha diversity can also be computed by setting `base = "size"`. Run the following code to perform coverage-based analysis of the incidence raw data. 
 
 
 ```{r eval=FALSE}
@@ -552,6 +639,23 @@ output_TDc_inci = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
 # )
 ```
 
+
+The output structure is similar to that for abundance data. For illustration, the following table presents the coverage-based standardized taxonomic gamma diversity estimates for q = 0 in the CR forest using default sample coverage values, together with their standard errors and 95% confidence intervals. The corresponding results for q = 1 and 2 are omitted here.
+
+```{r echo=FALSE}
+
+tmp = output_TDc_inci[["CR_2005_2011_2017"]]$gamma
+
+tmp = subset(tmp, Order.q == 0)
+
+tmp = tmp[order(tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "SC", "mT",
+              "Gamma", "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
 
 The following code generates coverage-based R/E sampling curves for taxonomic gamma, alpha, and beta diversity among the three years (2005, 2011, and 2017) in the two second-growth forests (CR and JE):
   
@@ -609,6 +713,25 @@ output_TDc_inci_pair = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD
 
 ```
 
+
+Below, we show the coverage-based standardized taxonomic gamma diversity estimates for q = 0 for every pair of years within the CR forest using default sample coverage values. The corresponding results for q = 1 and 2 are omitted here. The `Pair` column identifies the two assemblages being compared.
+
+```{r echo=FALSE}
+
+tmp = output_TDc_inci_pair[["CR_2005_2011_2017"]]$gamma
+
+tmp = subset(tmp, Order.q == 0)
+
+tmp = tmp[order(tmp$Pair, tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Pair", "Order.q", "SC", "mT",
+              "Gamma", "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
+
 For example, the following code displays the coverage-based R/E sampling curves for taxonomic gamma, alpha, and beta diversity for every pair of years in the CR forest:
 
 
@@ -655,25 +778,55 @@ plot_TDs_inci_pair[["CR_2005_2011_2017"]]
 
 In addition to the default levels, the `level` argument allows users to obtain standardized estimates at selected sample coverage values or sample sizes. For q = 0, we recommend that sample sizes do not exceed twice the reference sample size. Correspondingly, coverage values should not exceed SC(2T, gamma) for gamma diversity or SC(2T, alpha) for alpha and beta diversity and the four dissimilarity measures. These reference coverage values can be obtained from `DataInfobeta3D()`. For q = 1 and 2, estimates may extend to complete coverage when supported by the data.
 
-The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at 90% and 95% sample coverage. Only the beta diversity results for the two datasets are displayed.
+The following code computes coverage-based standardized taxonomic diversity and dissimilarity estimates at two user-specified sample coverage values (90% and 95%). Only the beta diversity estimates for q = 0, 1, and 2 in the two datasets are displayed.
 
 ```{r}
+
 data(Second_growth_forests)
 
 output_TDc_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
                                     datatype = 'incidence_raw', base = "coverage",
                                     level = c(0.90, 0.95), nboot = 10)
-do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+
 ```
 
-Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at 100 and 200 sampling units. Only the gamma diversity results for the two datasets are displayed.
+```{r echo=FALSE}
+
+tmp = do.call(rbind, lapply(output_TDc_inci_level, function(x) x$beta))
+
+tmp = tmp[order(tmp$Order.q, tmp$Dataset, tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "SC", "Beta",
+              "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
+
+Similarly, the following code computes size-based standardized taxonomic gamma and alpha diversity at two user-specified sample sizes (100 and 200 sampling units). Only the gamma diversity estimates for q = 0, 1, and 2 in the two datasets are displayed.
 
 ```{r}
+
 output_TDs_inci_level = iNEXTbeta3D(data = Second_growth_forests, diversity = 'TD',
                                     datatype = 'incidence_raw', base = "size",
                                     level = c(100, 200), nboot = 10)
-do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
+
 ```
+
+```{r echo=FALSE}
+
+tmp = do.call(rbind, lapply(output_TDs_inci_level, function(x) x$gamma))
+
+tmp = tmp[order(tmp$Order.q, tmp$Dataset, tmp$mT), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "mT", "SC", "Gamma",
+              "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
 
 To obtain complete R/E sampling curves, use the default setting (`level = NULL`) in `iNEXTbeta3D()` and then plot the results using `ggiNEXTbeta3D()`, as illustrated in Example 3.
 
@@ -721,7 +874,22 @@ output_PDc_abun = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD',
 
 ```
 
+The following table presents the coverage-based standardized AUC-based phylogenetic gamma diversity estimates for q = 0 in the Marim fragment using default sample coverage values, together with their standard errors and 95% confidence intervals. The corresponding results for q = 1 and 2 are omitted here.
 
+```{r echo=FALSE}
+
+tmp = output_PDc_abun$Marim$gamma
+
+tmp = subset(tmp, Order.q == 0)
+
+tmp = tmp[order(tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "SC", "Size",
+              "Gamma", "Method", "s.e.", "LCL", "UCL")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
 
 The following code generates coverage-based R/E sampling curves for phylogenetic AUC-based gamma, alpha, and beta diversity:
 
@@ -749,6 +917,47 @@ ggiNEXTbeta3D(output_PDs_abun)
 
 ```
 
+#### Phylogenetic diversity at a specified reference time (meanPD)
+
+In addition to the AUC-based phylogenetic diversity measure, users can specify `PDtype = "meanPD"` to compute phylogenetic diversity at a fixed reference time. If `PDreftime = NULL`, the root age of the phylogenetic tree spanning the pooled observed species is used.
+
+The following code computes coverage-based standardized phylogenetic diversity using default sample coverage values.
+
+```{r}
+
+data(Brazil_rainforests)
+data(Brazil_tree)
+
+output_PDc_abun_meanPD = iNEXTbeta3D(data = Brazil_rainforests, diversity = 'PD',
+                                     datatype = 'abundance', base = "coverage",
+                                     nboot = 10, PDtree = Brazil_tree,
+                                     PDtype = 'meanPD', PDreftime = NULL)
+
+```
+
+The gamma output includes both `Gamma_PD` and `Gamma_meanPD`, whereas the alpha output includes both `Alpha_PD` and `Alpha_meanPD`.
+
+The following table presents the corresponding gamma PD and meanPD estimates for q = 0 in the Marim fragment using default sample coverage values. The corresponding results for q = 1 and 2 are omitted here.
+
+```{r echo=FALSE}
+
+tmp = output_PDc_abun_meanPD$Marim$gamma
+
+tmp = subset(tmp, Order.q == 0)
+
+tmp = tmp[order(tmp$SC), ]
+
+tmp = tmp[, c("Dataset", "Order.q", "SC", "Size",
+              "Gamma_PD", "Gamma_meanPD", "Method",
+              "s.e.", "LCL", "UCL", "Reftime")]
+
+knitr::kable(tmp, digits = 3, row.names = FALSE)
+
+```
+
+The above table illustrates the relationship between the two measures: `PD = meanPD × Reftime`. The reported standard errors (`s.e.`) and confidence limits (`LCL` and `UCL`) correspond to the meanPD estimates. The corresponding standard errors and confidence limits for PD can be obtained by multiplying these values by `Reftime`.
+
+The PD-based and meanPD-based beta diversity and dissimilarity estimates are identical after multiplicative decomposition; therefore, only one set of estimates is reported.
 
 
 ## <span style="color:blue;">FUNCTIONAL DIVERSITY (FD): RAREFACTION/EXTRAPOLATION VIA EXAMPLES</span>
